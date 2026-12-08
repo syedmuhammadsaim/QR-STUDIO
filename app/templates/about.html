@@ -1,7 +1,7 @@
 {% extends "base.html" %}
 
 {% block title %}About — QR-STUDIO{% endblock %}
-{% block meta_description %}About QR-STUDIO: a focused, privacy-friendly QR code generator built with Flask, SQLite and server-side rendering.{% endblock %}
+{% block meta_description %}About QR-STUDIO: a focused, privacy-friendly QR code generator for creating, customising and managing QR codes.{% endblock %}
 
 {% block content %}
 <div class="container">
@@ -18,8 +18,8 @@
       <div class="card-plain">
         <span class="icon-tile"><i class="bi bi-qr-code"></i></span>
         <h2 class="h5">Real generation</h2>
-        <p class="text-muted-sm mb-0">Every preview and download is produced by the same server-side
-          encoder. Nothing is faked with a placeholder image, and every export is a valid QR symbol.</p>
+        <p class="text-muted-sm mb-0">Every preview matches the downloaded file exactly. Nothing is
+          faked with a placeholder image, and every export is a scannable QR symbol.</p>
       </div>
     </div>
     <div class="col-md-4">
@@ -32,10 +32,10 @@
     </div>
     <div class="col-md-4">
       <div class="card-plain">
-        <span class="icon-tile"><i class="bi bi-code-slash"></i></span>
-        <h2 class="h5">Small and readable</h2>
-        <p class="text-muted-sm mb-0">A modular Flask codebase with explicit validation, secure uploads,
-          CSRF protection and tests for every generator type.</p>
+        <span class="icon-tile"><i class="bi bi-stars"></i></span>
+        <h2 class="h5">Simple to use</h2>
+        <p class="text-muted-sm mb-0">A clean interface that guides you from choosing a type to a
+          downloadable, scannable QR code in a few steps — no account required.</p>
       </div>
     </div>
   </div>
@@ -43,7 +43,7 @@
   <div class="split my-5">
     <div>
       <span class="eyebrow">Principles</span>
-      <h2 class="section-title">How this project is built</h2>
+      <h2 class="section-title">How QR-STUDIO works</h2>
       <ul class="check-list">
         <li><i class="bi bi-check2-circle"></i> Working features over demos: no dead buttons and no dummy analytics.</li>
         <li><i class="bi bi-check2-circle"></i> Privacy by default: aggregated categories only, no fingerprinting.</li>
@@ -53,15 +53,14 @@
     </div>
     <div class="split-visual">
       <div class="d-flex align-items-center justify-content-between mb-3">
-        <span class="badge-soft">Stack</span>
-        <span class="small-note">Local-first</span>
+        <span class="badge-soft">Local-first</span>
+        <span class="small-note">Your data stays with you</span>
       </div>
-      <ul class="meta-list">
-        <li><span class="meta-key">Backend</span><span class="meta-value">Python · Flask</span></li>
-        <li><span class="meta-key">Database</span><span class="meta-value">SQLite · SQLAlchemy</span></li>
-        <li><span class="meta-key">Frontend</span><span class="meta-value">HTML5 · CSS3 · JS · Bootstrap 5</span></li>
-        <li><span class="meta-key">QR engine</span><span class="meta-value">qrcode · Pillow · SVG</span></li>
-        <li><span class="meta-key">Testing</span><span class="meta-value">pytest · zxing-cpp decoder</span></li>
+      <ul class="check-list mb-0">
+        <li><i class="bi bi-check2-circle"></i> No account or sign-up needed to create and download codes.</li>
+        <li><i class="bi bi-check2-circle"></i> Codes and scan counts are stored on your own machine.</li>
+        <li><i class="bi bi-check2-circle"></i> Scans record only a timestamp and coarse device and browser type.</li>
+        <li><i class="bi bi-check2-circle"></i> You can change or delete any saved code at any time.</li>
       </ul>
     </div>
   </div>
