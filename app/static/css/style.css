@@ -94,7 +94,7 @@ a:hover { color: var(--emerald); }
   height: 34px;
   display: block;
   border-radius: 9px;
-  box-shadow: 0 6px 14px -8px rgba(5, 150, 105, 0.55);
+  box-shadow: 0 6px 14px -8px rgba(10, 15, 13, 0.45);
 }
 
 .brand-dash { color: var(--emerald); }
