@@ -56,12 +56,6 @@ class Config:
     MAX_LOGO_DIMENSION = 4000
     MAX_CONTENT_LENGTH = 2 * 1024 * 1024  # 2 MiB request cap
 
-    # Optional: Browserless managed browsers (scripts/browserless_smoke.py).
-    BROWSERLESS_TOKEN = os.environ.get("BROWSERLESS_TOKEN", "").strip()
-    BROWSERLESS_ENDPOINT = os.environ.get(
-        "BROWSERLESS_ENDPOINT", "wss://production-sfo.browserless.io/chromium/playwright"
-    ).strip()
-
     # Public base URL used when encoding dynamic redirect links outside a request.
     BASE_URL = os.environ.get("BASE_URL", "").rstrip("/")
 
