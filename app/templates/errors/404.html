@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+
+{% block title %}Page not found — QR-STUDIO{% endblock %}
+
+{% block content %}
+<div class="container">
+  <div class="error-page">
+    <div class="error-code">4<span>0</span>4</div>
+    <h1>This page could not be found</h1>
+    <p>The address may be mistyped, or the QR code you scanned points to a dynamic link that no longer exists.</p>
+    <div class="error-actions">
+      <a class="btn btn-brand" href="{{ url_for('main.home') }}"><i class="bi bi-house"></i> Back to home</a>
+      <a class="btn btn-line" href="{{ url_for('generator.index') }}">Create a QR code</a>
+    </div>
+  </div>
+</div>
+{% endblock %}

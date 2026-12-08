@@ -1,0 +1,320 @@
+{% extends "base.html" %}
+
+{% block title %}Edit {{ qr.title }} — QR-STUDIO{% endblock %}
+
+{% block content %}
+<div class="container">
+  <nav aria-label="breadcrumb" class="pt-4">
+    <ol class="breadcrumb small">
+      <li class="breadcrumb-item"><a href="{{ url_for('my_qr.index') }}">My QR Codes</a></li>
+      <li class="breadcrumb-item"><a href="{{ url_for('my_qr.detail', qr_id=qr.id) }}">{{ qr.title }}</a></li>
+      <li class="breadcrumb-item active" aria-current="page">Edit</li>
+    </ol>
+  </nav>
+
+  <div class="page-head pt-2">
+    <span class="eyebrow">{{ qr.type_label }} · editing</span>
+    <h1>Edit QR code</h1>
+    <p>Update the content or the design. Downloads always reflect the latest saved settings.</p>
+  </div>
+
+  <div class="generator-layout">
+    <form method="post" action="{{ url_for('my_qr.edit', qr_id=qr.id) }}" enctype="multipart/form-data" id="edit-form">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+      <section class="panel">
+        <div class="panel-head">
+          <span class="panel-step">1</span>
+          <h2>Name</h2>
+        </div>
+        <label class="form-label" for="e-title">QR name</label>
+        <input class="form-control" type="text" id="e-title" name="title" maxlength="120" value="{{ title_value|e }}">
+      </section>
+
+      <section class="panel">
+        <div class="panel-head">
+          <span class="panel-step">2</span>
+          <h2>Content</h2>
+        </div>
+
+        {% if qr.is_dynamic %}
+          <div class="alert alert-light border small-note">
+            <i class="bi bi-broadcast me-1"></i>
+            This is a dynamic QR code. The printed image encodes <span class="mono">{{ qr.payload }}</span>,
+            so you can change the destination below without regenerating it.
+          </div>
+          <label class="form-label" for="e-destination">Destination URL</label>
+          <input class="form-control" type="text" id="e-destination" name="destination_url"
+                 value="{{ destination_value|e }}" placeholder="https://example.com/new-page">
+          <div class="form-text">Only http:// and https:// destinations are allowed.</div>
+          <div class="form-check form-switch mt-3">
+            <input class="form-check-input" type="checkbox" role="switch" id="e-active" name="is_active" value="1"
+                   {% if active_value %}checked{% endif %}>
+            <label class="form-check-label" for="e-active">Redirect is active</label>
+          </div>
+        {% else %}
+          {% set t = qr.qr_type %}
+          {% if t == 'url' %}
+            <label class="form-label" for="e-url">Destination URL</label>
+            <input class="form-control" type="text" id="e-url" name="url" value="{{ values.get('url', '')|e }}">
+          {% elif t == 'text' %}
+            <label class="form-label" for="e-text">Text</label>
+            <textarea class="form-control" id="e-text" name="text" rows="5">{{ values.get('text', '') }}</textarea>
+          {% elif t == 'wifi' %}
+            <div class="field-grid">
+              <div class="span-2">
+                <label class="form-label" for="e-ssid">Network name (SSID)</label>
+                <input class="form-control" type="text" id="e-ssid" name="ssid" value="{{ values.get('ssid', '')|e }}">
+              </div>
+              <div>
+                <label class="form-label" for="e-encryption">Security</label>
+                <select class="form-select" id="e-encryption" name="encryption">
+                  <option value="WPA" {% if values.get('encryption', 'WPA')|lower in ['wpa', 'wpa2', 'wpa3'] %}selected{% endif %}>WPA / WPA2 / WPA3</option>
+                  <option value="WEP" {% if values.get('encryption', '')|lower == 'wep' %}selected{% endif %}>WEP</option>
+                  <option value="nopass" {% if values.get('encryption', '')|lower == 'nopass' %}selected{% endif %}>Open / no password</option>
+                </select>
+              </div>
+              <div>
+                <label class="form-label" for="e-password">Password</label>
+                <input class="form-control" type="text" id="e-password" name="password" value="{{ values.get('password', '')|e }}">
+              </div>
+              <div class="span-2">
+                <div class="form-check">
+                  <input class="form-check-input" type="checkbox" id="e-hidden" name="hidden" value="1"
+                         {% if values.get('hidden') in ['1', 'true', 'on'] %}checked{% endif %}>
+                  <label class="form-check-label" for="e-hidden">Hidden network</label>
+                </div>
+              </div>
+            </div>
+          {% elif t == 'email' %}
+            <div class="field-grid">
+              <div class="span-2">
+                <label class="form-label" for="e-to">Recipient email</label>
+                <input class="form-control" type="email" id="e-to" name="to" value="{{ values.get('to', '')|e }}">
+              </div>
+              <div class="span-2">
+                <label class="form-label" for="e-subject">Subject</label>
+                <input class="form-control" type="text" id="e-subject" name="subject" value="{{ values.get('subject', '')|e }}">
+              </div>
+              <div class="span-2">
+                <label class="form-label" for="e-body">Message</label>
+                <textarea class="form-control" id="e-body" name="body" rows="3">{{ values.get('body', '') }}</textarea>
+              </div>
+            </div>
+          {% elif t == 'phone' %}
+            <label class="form-label" for="e-phone">Phone number</label>
+            <input class="form-control" type="tel" id="e-phone" name="phone" value="{{ values.get('phone', '')|e }}">
+          {% elif t == 'sms' %}
+            <div class="field-grid">
+              <div class="span-2">
+                <label class="form-label" for="e-sms-phone">Phone number</label>
+                <input class="form-control" type="tel" id="e-sms-phone" name="phone" value="{{ values.get('phone', '')|e }}">
+              </div>
+              <div class="span-2">
+                <label class="form-label" for="e-sms-message">Message</label>
+                <textarea class="form-control" id="e-sms-message" name="message" rows="3">{{ values.get('message', '') }}</textarea>
+              </div>
+            </div>
+          {% elif t == 'whatsapp' %}
+            <div class="field-grid">
+              <div class="span-2">
+                <label class="form-label" for="e-wa-phone">WhatsApp number</label>
+                <input class="form-control" type="tel" id="e-wa-phone" name="phone" value="{{ values.get('phone', '')|e }}">
+              </div>
+              <div class="span-2">
+                <label class="form-label" for="e-wa-message">Prefilled message</label>
+                <textarea class="form-control" id="e-wa-message" name="message" rows="3">{{ values.get('message', '') }}</textarea>
+              </div>
+            </div>
+          {% elif t == 'vcard' %}
+            <div class="field-grid">
+              <div>
+                <label class="form-label" for="e-first-name">First name</label>
+                <input class="form-control" type="text" id="e-first-name" name="first_name" value="{{ values.get('first_name', '')|e }}">
+              </div>
+              <div>
+                <label class="form-label" for="e-last-name">Last name</label>
+                <input class="form-control" type="text" id="e-last-name" name="last_name" value="{{ values.get('last_name', '')|e }}">
+              </div>
+              <div>
+                <label class="form-label" for="e-org">Company</label>
+                <input class="form-control" type="text" id="e-org" name="org" value="{{ values.get('org', '')|e }}">
+              </div>
+              <div>
+                <label class="form-label" for="e-job-title">Job title</label>
+                <input class="form-control" type="text" id="e-job-title" name="title" value="{{ values.get('title', '')|e }}">
+              </div>
+              <div>
+                <label class="form-label" for="e-vcard-phone">Phone</label>
+                <input class="form-control" type="tel" id="e-vcard-phone" name="phone" value="{{ values.get('phone', '')|e }}">
+              </div>
+              <div>
+                <label class="form-label" for="e-vcard-email">Email</label>
+                <input class="form-control" type="email" id="e-vcard-email" name="email" value="{{ values.get('email', '')|e }}">
+              </div>
+              <div class="span-2">
+                <label class="form-label" for="e-website">Website</label>
+                <input class="form-control" type="text" id="e-website" name="website" value="{{ values.get('website', '')|e }}">
+              </div>
+              <div class="span-2">
+                <label class="form-label" for="e-address">Address</label>
+                <input class="form-control" type="text" id="e-address" name="address" value="{{ values.get('address', '')|e }}">
+              </div>
+              <div class="span-2">
+                <label class="form-label" for="e-note">Note</label>
+                <textarea class="form-control" id="e-note" name="note" rows="2">{{ values.get('note', '') }}</textarea>
+              </div>
+            </div>
+          {% elif t == 'location' %}
+            <div class="field-grid">
+              <div>
+                <label class="form-label" for="e-latitude">Latitude</label>
+                <input class="form-control" type="text" id="e-latitude" name="latitude" value="{{ values.get('latitude', '')|e }}">
+              </div>
+              <div>
+                <label class="form-label" for="e-longitude">Longitude</label>
+                <input class="form-control" type="text" id="e-longitude" name="longitude" value="{{ values.get('longitude', '')|e }}">
+              </div>
+              <div class="span-2">
+                <label class="form-label" for="e-location-label">Place label</label>
+                <input class="form-control" type="text" id="e-location-label" name="label" value="{{ values.get('label', '')|e }}">
+              </div>
+            </div>
+          {% endif %}
+        {% endif %}
+      </section>
+
+      <section class="panel">
+        <div class="panel-head">
+          <span class="panel-step">3</span>
+          <h2>Design</h2>
+        </div>
+        <div class="field-grid mb-4">
+          <div>
+            <label class="form-label" for="e-foreground">Foreground</label>
+            <div class="swatch-input">
+              <input type="color" id="e-foreground" name="foreground_color" value="{{ style.foreground_color }}">
+              <input class="form-control mono" type="text" value="{{ style.foreground_color }}" readonly>
+            </div>
+          </div>
+          <div>
+            <label class="form-label" for="e-background">Background</label>
+            <div class="swatch-input">
+              <input type="color" id="e-background" name="background_color" value="{{ style.background_color }}">
+              <input class="form-control mono" type="text" value="{{ style.background_color }}" readonly>
+            </div>
+          </div>
+          <div>
+            <label class="form-label" for="e-eye-color">Corner colour</label>
+            <input type="color" class="form-control form-control-color" id="e-eye-color" name="eye_color"
+                   value="{{ style.eye_color }}">
+          </div>
+          <div>
+            <label class="form-label" for="e-ecc">Error correction</label>
+            <select class="form-select" id="e-ecc" name="error_correction">
+              {% for level, text in [('L', 'L — 7% recovery'), ('M', 'M — 15% recovery'), ('Q', 'Q — 25% recovery'), ('H', 'H — 30% recovery')] %}
+                <option value="{{ level }}" {% if style.error_correction == level %}selected{% endif %}>{{ text }}</option>
+              {% endfor %}
+            </select>
+          </div>
+        </div>
+
+        <div class="field-grid mb-4">
+          <div>
+            <label class="form-label" for="e-module-style">Module style</label>
+            <select class="form-select" id="e-module-style" name="module_style">
+              {% for value in ['square', 'rounded', 'dots'] %}
+                <option value="{{ value }}" {% if style.module_style == value %}selected{% endif %}>{{ value|capitalize }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div>
+            <label class="form-label" for="e-eye-style">Corner style</label>
+            <select class="form-select" id="e-eye-style" name="eye_style">
+              {% for value in ['square', 'rounded', 'dots'] %}
+                <option value="{{ value }}" {% if style.eye_style == value %}selected{% endif %}>{{ value|capitalize }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div>
+            <label class="form-label" for="e-size">Size (px)</label>
+            <input class="form-control" type="number" id="e-size" name="size" min="128" max="2000" step="10"
+                   value="{{ style.size }}">
+          </div>
+          <div>
+            <label class="form-label" for="e-border">Quiet zone (modules)</label>
+            <input class="form-control" type="number" id="e-border" name="border" min="0" max="12" step="1"
+                   value="{{ style.border }}">
+          </div>
+        </div>
+
+        <hr class="divider">
+
+        <div class="field-grid">
+          <div>
+            <label class="form-label" for="e-logo">Replace centre logo</label>
+            <input class="form-control" type="file" id="e-logo" name="logo" accept="image/png,image/jpeg,image/webp,image/gif">
+            <div class="form-text">
+              {% if qr.logo_path %}
+                A logo is currently applied. Upload a new file to replace it.
+              {% else %}
+                PNG, JPG, WEBP or GIF · max 1 MB.
+              {% endif %}
+            </div>
+          </div>
+          <div>
+            <label class="form-label" for="e-logo-size">Logo size</label>
+            <div class="range-row">
+              <input type="range" id="e-logo-size" name="logo_size" min="5" max="30" value="{{ style.logo_size }}">
+              <span class="range-value" id="e-logo-size-value">{{ style.logo_size }}%</span>
+            </div>
+            <input type="hidden" name="logo_background" value="{{ style.logo_background }}">
+            {% if qr.logo_path %}
+              <div class="form-check mt-2">
+                <input class="form-check-input" type="checkbox" id="e-remove-logo" name="remove_logo" value="1">
+                <label class="form-check-label small" for="e-remove-logo">Remove the current logo</label>
+              </div>
+            {% endif %}
+          </div>
+        </div>
+      </section>
+
+      <div class="d-flex gap-2 flex-wrap mb-5">
+        <button class="btn btn-brand" type="submit"><i class="bi bi-check2"></i> Save changes</button>
+        <a class="btn btn-line" href="{{ url_for('my_qr.detail', qr_id=qr.id) }}">Cancel</a>
+      </div>
+    </form>
+
+    <aside class="preview-column">
+      <div class="preview-card">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+          <h2 class="h6 mb-0">Current design</h2>
+          <span class="badge-soft badge-neutral">{{ qr.type_label }}</span>
+        </div>
+        <div class="preview-stage">
+          <img src="{{ url_for('my_qr.image', qr_id=qr.id) }}" alt="Current QR design">
+        </div>
+        <div class="preview-meta">
+          <span>{{ qr.size }} × {{ qr.size }} px</span>
+          <span>ECC {{ qr.error_correction }}</span>
+        </div>
+        <div class="preview-divider"></div>
+        <p class="small-note mb-0"><i class="bi bi-info-circle me-1"></i>
+          Save changes, then open the QR details page to download the updated file.</p>
+      </div>
+    </aside>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  (function () {
+    var input = document.getElementById("e-logo-size");
+    var output = document.getElementById("e-logo-size-value");
+    if (input && output) {
+      input.addEventListener("input", function () { output.textContent = input.value + "%"; });
+    }
+  })();
+</script>
+{% endblock %}

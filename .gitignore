@@ -1,0 +1,37 @@
+# Python
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.pytest_cache/
+.mypy_cache/
+.coverage
+htmlcov/
+
+# Virtual environment
+.venv/
+venv/
+
+# Environment / secrets
+.env
+instance/.dev-secret
+*.env.local
+
+# Database and uploads
+instance/*.db
+instance/*.db-journal
+instance/uploads/
+instance/instance/
+
+# Migrations cache
+migrations/__pycache__/
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.log
+
+# Generated demo assets are committed, but transient exports are not.
+*.png.tmp

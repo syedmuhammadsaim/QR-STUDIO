@@ -1,0 +1,219 @@
+{% extends "base.html" %}
+
+{% block title %}QR-STUDIO — Professional QR Code Generator{% endblock %}
+
+{% block content %}
+<section class="hero">
+  <div class="container">
+    <div class="hero-grid">
+      <div>
+        <span class="eyebrow">QR code platform</span>
+        <h1>QR codes that look as sharp as <span class="accent">your brand.</span></h1>
+        <p class="lead">
+          Generate, customise and manage scannable QR codes for links, Wi-Fi, contacts and more.
+          Download in PNG, SVG or JPG — or create a dynamic code you can update at any time.
+        </p>
+        <div class="hero-actions">
+          <a class="btn btn-brand btn-lg" href="{{ url_for('generator.index') }}">
+            Create a QR code <i class="bi bi-arrow-right"></i>
+          </a>
+          <a class="btn btn-line btn-lg" href="{{ url_for('templates.index') }}">Browse templates</a>
+        </div>
+        <ul class="hero-points">
+          <li><i class="bi bi-check-circle-fill"></i> Nine QR formats</li>
+          <li><i class="bi bi-check-circle-fill"></i> PNG, SVG &amp; JPG</li>
+          <li><i class="bi bi-check-circle-fill"></i> Dynamic links</li>
+          <li><i class="bi bi-check-circle-fill"></i> No account needed</li>
+        </ul>
+      </div>
+      <div class="hero-visual">
+        <div class="hero-card">
+          <div class="hero-qr-frame">
+            <img src="{{ url_for('static', filename='images/demo-qr.png') }}"
+                 alt="Example QR code linking to the QR-STUDIO project" width="300" height="300">
+          </div>
+          <div class="hero-card-meta">
+            <span><i class="bi bi-qr-code me-1"></i>Example: project repository</span>
+            <span>640 × 640 px</span>
+          </div>
+        </div>
+        <div class="float-chip chip-top"><i class="bi bi-palette"></i> Custom colours</div>
+        <div class="float-chip chip-bottom"><i class="bi bi-graph-up"></i> Scan analytics</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section section-surface" id="formats">
+  <div class="container">
+    <div class="section-head text-center">
+      <span class="eyebrow">Generator</span>
+      <h2 class="section-title">One tool, nine QR formats</h2>
+      <p class="section-lead">Every format has purpose-built fields and validation, so the code you
+        print actually does what it promises.</p>
+    </div>
+    <div class="row g-3">
+      {% for type in qr_types %}
+      <div class="col-md-6 col-lg-4">
+        <a class="card-plain type-card" href="{{ url_for('generator.index', type=type.slug) }}">
+          <div class="d-flex justify-content-between align-items-start">
+            <span class="icon-tile"><i class="bi {{ type.icon }}"></i></span>
+            <i class="bi bi-arrow-up-right type-arrow"></i>
+          </div>
+          <h3>{{ type.label }}</h3>
+          <p>{{ type.description }}</p>
+        </a>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <div class="split">
+      <div>
+        <span class="eyebrow">Customisation</span>
+        <h2 class="section-title">Styled to fit, tuned to scan</h2>
+        <p class="text-muted-sm" style="font-size:1rem;">
+          Choose colours, module shapes, corner styles, quiet-zone width and error correction.
+          Add a centre logo without breaking readability — the preview updates as you work.
+        </p>
+        <ul class="check-list">
+          <li><i class="bi bi-check2-circle"></i> Foreground, background and corner colours with live preview</li>
+          <li><i class="bi bi-check2-circle"></i> Square, rounded or dot modules and matching corner styles</li>
+          <li><i class="bi bi-check2-circle"></i> Size from 128 to 2000 px with adjustable quiet zone</li>
+          <li><i class="bi bi-check2-circle"></i> Centre logo upload with size and background controls</li>
+          <li><i class="bi bi-check2-circle"></i> Error correction from L to H for difficult print conditions</li>
+        </ul>
+        <div class="mt-4">
+          <a class="btn btn-ink" href="{{ url_for('generator.index') }}">Open the generator</a>
+        </div>
+      </div>
+      <div class="split-visual">
+        <div class="swatch-row">
+          <div class="swatch" style="background:#111827;" title="Ink"></div>
+          <div class="swatch" style="background:#059669;" title="Emerald"></div>
+          <div class="swatch" style="background:#0f766e;" title="Teal"></div>
+          <div class="swatch" style="background:#f6f8f7;" title="Surface"></div>
+          <div class="swatch" style="background:#ffffff;" title="White"></div>
+        </div>
+        <div class="style-preview">
+          <img src="{{ url_for('static', filename='images/demo-styled.svg') }}"
+               alt="QR code with rounded modules and emerald corner markers" width="190" height="190">
+        </div>
+        <div class="d-flex justify-content-between mt-3 small-note">
+          <span>Rounded modules</span>
+          <span>Error correction H</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section section-surface">
+  <div class="container">
+    <div class="row g-3">
+      <div class="col-lg-4">
+        <div class="card-plain">
+          <span class="icon-tile"><i class="bi bi-lightning-charge"></i></span>
+          <h3 class="h5">Dynamic QR codes</h3>
+          <p class="text-muted-sm">Point a code at a short redirect link. Change the destination
+            later and every printed copy keeps working — no reprint required.</p>
+          <a class="small" href="{{ url_for('generator.index', type='url') }}">Create a dynamic code <i class="bi bi-arrow-right"></i></a>
+        </div>
+      </div>
+      <div class="col-lg-4">
+        <div class="card-plain">
+          <span class="icon-tile"><i class="bi bi-bar-chart"></i></span>
+          <h3 class="h5">Honest analytics</h3>
+          <p class="text-muted-sm">See total scans, daily trends and coarse device and browser
+            categories. No IP addresses, no fingerprinting, no personal data.</p>
+          <a class="small" href="{{ url_for('analytics.index') }}">Open analytics <i class="bi bi-arrow-right"></i></a>
+        </div>
+      </div>
+      <div class="col-lg-4">
+        <div class="card-plain">
+          <span class="icon-tile"><i class="bi bi-archive"></i></span>
+          <h3 class="h5">A library that lasts</h3>
+          <p class="text-muted-sm">Saved codes stay editable. Search, filter by type, re-download
+            any time — your settings are stored with the code, not lost in a session.</p>
+          <a class="small" href="{{ url_for('my_qr.index') }}">View my QR codes <i class="bi bi-arrow-right"></i></a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <div class="section-head d-flex justify-content-between align-items-end gap-3 flex-wrap">
+      <div>
+        <span class="eyebrow">Templates</span>
+        <h2 class="section-title mb-1">Start from a proven layout</h2>
+        <p class="text-muted-sm mb-0">Pre-filled content you can adapt in seconds.</p>
+      </div>
+      <a class="btn btn-line" href="{{ url_for('templates.index') }}">All templates <i class="bi bi-arrow-right"></i></a>
+    </div>
+    <div class="row g-3">
+      {% for template in templates %}
+      <div class="col-sm-6 col-lg-3">
+        <div class="card-plain template-card">
+          <div class="template-thumb">
+            <img src="{{ url_for('templates.preview', slug=template.slug) }}" alt="{{ template.name }} QR preview"
+                 loading="lazy" width="132" height="132">
+          </div>
+          <div class="template-body">
+            <span class="badge-soft badge-neutral align-self-start mb-2">{{ template.category }}</span>
+            <h3>{{ template.name }}</h3>
+            <p>{{ template.description }}</p>
+            <a class="btn btn-line btn-sm mt-2" href="{{ url_for('generator.index', template=template.slug) }}">Use template</a>
+          </div>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<section class="section section-surface">
+  <div class="container">
+    <div class="section-head text-center">
+      <span class="eyebrow">How it works</span>
+      <h2 class="section-title">Three steps, one scannable code</h2>
+    </div>
+    <div class="steps">
+      <div class="step">
+        <span class="step-number">1</span>
+        <h3>Choose a format</h3>
+        <p>Pick URL, Wi-Fi, vCard, WhatsApp or any of the nine supported QR types and fill in the fields.</p>
+      </div>
+      <div class="step">
+        <span class="step-number">2</span>
+        <h3>Make it yours</h3>
+        <p>Set colours, module and corner styles, size and error correction, then add a logo if you need one.</p>
+      </div>
+      <div class="step">
+        <span class="step-number">3</span>
+        <h3>Save and download</h3>
+        <p>Save it to your library and export a print-ready PNG, SVG or JPG file — verified to scan.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section-tight pb-5">
+  <div class="container">
+    <div class="cta-band">
+      <div>
+        <h2>Ready to create your first code?</h2>
+        <p>Free, fast and privacy-friendly. Nothing to install, no account to create.</p>
+      </div>
+      <div class="d-flex gap-2 flex-wrap">
+        <a class="btn btn-brand btn-lg" href="{{ url_for('generator.index') }}">Start creating</a>
+        <a class="btn btn-line btn-lg" href="{{ url_for('templates.index') }}">See templates</a>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+
+{% block title %}{{ title }} — QR-STUDIO{% endblock %}
+
+{% block content %}
+<div class="container">
+  <div class="error-page">
+    <div class="error-code">{{ code // 100 }}<span>{{ code % 10 }}</span>{{ (code // 10) % 10 }}</div>
+    <h1>{{ title }}</h1>
+    <p>{{ message }}</p>
+    <div class="error-actions">
+      <a class="btn btn-brand" href="{{ url_for('main.home') }}"><i class="bi bi-house"></i> Back to home</a>
+      <a class="btn btn-line" href="{{ url_for('my_qr.index') }}">My QR codes</a>
+    </div>
+  </div>
+</div>
+{% endblock %}

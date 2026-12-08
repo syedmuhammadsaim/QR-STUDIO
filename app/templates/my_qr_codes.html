@@ -1,0 +1,130 @@
+{% extends "base.html" %}
+
+{% block title %}My QR Codes — QR-STUDIO{% endblock %}
+
+{% block content %}
+<div class="container">
+  <div class="page-head d-flex justify-content-between align-items-end flex-wrap gap-3">
+    <div>
+      <span class="eyebrow">Library</span>
+      <h1>My QR codes</h1>
+      <p>{{ pagination.total }} saved code{{ '' if pagination.total == 1 else 's' }}. Search, filter, edit and
+        re-download at any time.</p>
+    </div>
+    <a class="btn btn-brand" href="{{ url_for('generator.index') }}"><i class="bi bi-plus-lg"></i> New QR code</a>
+  </div>
+
+  <form class="filter-bar" method="get" action="{{ url_for('my_qr.index') }}">
+    <div class="row g-2 align-items-end">
+      <div class="col-lg-5">
+        <label class="form-label" for="filter-q">Search</label>
+        <input class="form-control" type="search" id="filter-q" name="q" value="{{ search }}"
+               placeholder="Name, payload or redirect ID">
+      </div>
+      <div class="col-6 col-lg-3">
+        <label class="form-label" for="filter-type">Type</label>
+        <select class="form-select" id="filter-type" name="type">
+          <option value="">All types</option>
+          {% for type in qr_types %}
+            <option value="{{ type.slug }}" {% if type_filter == type.slug %}selected{% endif %}>{{ type.label }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="col-6 col-lg-2">
+        <label class="form-label" for="filter-sort">Sort</label>
+        <select class="form-select" id="filter-sort" name="sort">
+          <option value="newest" {% if sort == 'newest' %}selected{% endif %}>Newest first</option>
+          <option value="oldest" {% if sort == 'oldest' %}selected{% endif %}>Oldest first</option>
+        </select>
+      </div>
+      <div class="col-lg-2 d-flex gap-2">
+        <button class="btn btn-ink flex-grow-1" type="submit">Filter</button>
+        {% if search or type_filter %}
+          <a class="btn btn-line" href="{{ url_for('my_qr.index') }}" title="Clear filters"><i class="bi bi-x-lg"></i></a>
+        {% endif %}
+      </div>
+    </div>
+  </form>
+
+  {% if codes %}
+    <div class="qr-grid">
+      {% for qr in codes %}
+        <article class="card-plain qr-item">
+          <div class="qr-item-thumb">
+            <img src="{{ url_for('my_qr.image', qr_id=qr.id) }}" alt="QR code for {{ qr.title }}"
+                 loading="lazy" width="150" height="150">
+          </div>
+          <div class="qr-item-body">
+            <div class="d-flex flex-wrap gap-1 mb-2">
+              <span class="badge-soft">{{ qr.type_label }}</span>
+              {% if qr.is_dynamic %}
+                {% if qr.is_active %}
+                  <span class="badge-soft"><i class="bi bi-broadcast"></i> Dynamic</span>
+                {% else %}
+                  <span class="badge-soft badge-paused"><i class="bi bi-pause-circle"></i> Paused</span>
+                {% endif %}
+              {% endif %}
+            </div>
+            <h3><a href="{{ url_for('my_qr.detail', qr_id=qr.id) }}" class="text-reset">{{ qr.title }}</a></h3>
+            <div class="qr-item-meta">
+              <span><i class="bi bi-calendar3"></i> {{ qr.created_at|datefmt('%b %d, %Y') }}</span>
+              {% if qr.is_dynamic %}
+                <span><i class="bi bi-bar-chart"></i> {{ qr.scan_count }} scan{{ '' if qr.scan_count == 1 else 's' }}</span>
+              {% endif %}
+            </div>
+            <div class="qr-item-actions">
+              <a class="btn btn-line btn-sm flex-grow-1" href="{{ url_for('my_qr.detail', qr_id=qr.id) }}">Open</a>
+              <a class="btn btn-line btn-sm btn-icon" href="{{ url_for('my_qr.download', qr_id=qr.id, format='png') }}"
+                 title="Download PNG"><i class="bi bi-download"></i></a>
+              <a class="btn btn-line btn-sm btn-icon" href="{{ url_for('my_qr.edit', qr_id=qr.id) }}"
+                 title="Edit"><i class="bi bi-pencil"></i></a>
+              <form method="post" action="{{ url_for('my_qr.delete', qr_id=qr.id) }}"
+                    data-confirm="Delete &quot;{{ qr.title }}&quot; permanently? This cannot be undone.">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <button class="btn btn-danger-soft btn-sm btn-icon" type="submit" title="Delete">
+                  <i class="bi bi-trash3"></i>
+                </button>
+              </form>
+            </div>
+          </div>
+        </article>
+      {% endfor %}
+    </div>
+
+    {% if pagination.pages > 1 %}
+      <nav class="mt-4" aria-label="QR code pages">
+        <ul class="pagination justify-content-center">
+          <li class="page-item {% if not pagination.has_prev %}disabled{% endif %}">
+            <a class="page-link" href="{{ url_for('my_qr.index', page=pagination.prev_num, q=search, type=type_filter, sort=sort) }}">Previous</a>
+          </li>
+          {% for page_num in pagination.iter_pages(left_edge=1, right_edge=1, left_current=2, right_current=2) %}
+            {% if page_num %}
+              <li class="page-item {% if page_num == pagination.page %}active{% endif %}">
+                <a class="page-link" href="{{ url_for('my_qr.index', page=page_num, q=search, type=type_filter, sort=sort) }}">{{ page_num }}</a>
+              </li>
+            {% else %}
+              <li class="page-item disabled"><span class="page-link">…</span></li>
+            {% endif %}
+          {% endfor %}
+          <li class="page-item {% if not pagination.has_next %}disabled{% endif %}">
+            <a class="page-link" href="{{ url_for('my_qr.index', page=pagination.next_num, q=search, type=type_filter, sort=sort) }}">Next</a>
+          </li>
+        </ul>
+      </nav>
+    {% endif %}
+  {% else %}
+    <div class="empty-state">
+      <span class="icon-tile"><i class="bi bi-collection"></i></span>
+      {% if search or type_filter %}
+        <h3>No QR codes match</h3>
+        <p>Try a different search term or clear the filters.</p>
+        <a class="btn btn-line" href="{{ url_for('my_qr.index') }}">Clear filters</a>
+      {% else %}
+        <h3>Your library is empty</h3>
+        <p>Generated QR codes you save appear here with their full design settings and download links.</p>
+        <a class="btn btn-brand" href="{{ url_for('generator.index') }}">Create your first QR code</a>
+      {% endif %}
+    </div>
+  {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,427 @@
+{% extends "base.html" %}
+
+{% block title %}QR Generator — QR-STUDIO{% endblock %}
+{% block meta_description %}Generate custom QR codes for URLs, Wi-Fi, vCards, WhatsApp, email, SMS, phone and locations. Live preview, logo support and PNG, SVG and JPG downloads.{% endblock %}
+
+{% block content %}
+<div class="container">
+  <div class="page-head pb-4 d-flex justify-content-between align-items-end flex-wrap gap-3">
+    <div>
+      <span class="eyebrow">Generator</span>
+      <h1>Create a QR code</h1>
+      <p>Choose a format, add your content and fine-tune the design. The preview is generated on the server exactly as it will be exported.</p>
+    </div>
+    {% if template %}
+      <span class="badge-soft"><i class="bi bi-collection"></i> Template: {{ template.name }}</span>
+    {% endif %}
+  </div>
+
+  <div class="generator-layout">
+    <form id="qr-form" method="post" action="{{ url_for('generator.save') }}" enctype="multipart/form-data"
+          data-preview-url="{{ url_for('generator.preview') }}"
+          data-save-url="{{ url_for('generator.save') }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+      <section class="panel">
+        <div class="panel-head">
+          <span class="panel-step">1</span>
+          <h2>Choose a QR type</h2>
+        </div>
+        <div class="type-pills">
+          {% for type in qr_types %}
+            <div class="type-pill">
+              <input type="radio" name="qr_type" id="type-{{ type.slug }}" value="{{ type.slug }}"
+                     {% if active_type == type.slug %}checked{% endif %}>
+              <label for="type-{{ type.slug }}">
+                <i class="bi {{ type.icon }}"></i>
+                {{ type.label }}
+              </label>
+            </div>
+          {% endfor %}
+        </div>
+      </section>
+
+      <section class="panel">
+        <div class="panel-head">
+          <span class="panel-step">2</span>
+          <h2>Enter the content</h2>
+          <span class="panel-sub" id="content-hint">{{ active_type|capitalize }} details</span>
+        </div>
+
+        <div class="field-group" data-type="url" {% if active_type != 'url' %}hidden{% endif %}>
+          <label class="form-label" for="f-url">Destination URL</label>
+          <input class="form-control" type="text" id="f-url" name="url" inputmode="url"
+                 placeholder="https://example.com/your-page" value="{{ prefill.get('url', '')|e }}">
+          <div class="form-text">http:// and https:// links are supported. Missing schemes are added automatically.</div>
+        </div>
+
+        <div class="field-group" data-type="text" {% if active_type != 'text' %}hidden{% endif %}>
+          <label class="form-label" for="f-text">Text</label>
+          <textarea class="form-control" id="f-text" name="text" rows="5"
+                    placeholder="Enter any text — a note, instructions or a short message.">{{ prefill.get('text', '') }}</textarea>
+          <div class="form-text">Up to 1000 characters.</div>
+        </div>
+
+        <div class="field-group" data-type="wifi" {% if active_type != 'wifi' %}hidden{% endif %}>
+          <div class="field-grid">
+            <div class="span-2">
+              <label class="form-label" for="f-ssid">Network name (SSID)</label>
+              <input class="form-control" type="text" id="f-ssid" name="ssid" maxlength="64"
+                     placeholder="Cafe Guest Wi-Fi" value="{{ prefill.get('ssid', '')|e }}">
+            </div>
+            <div>
+              <label class="form-label" for="f-encryption">Security</label>
+              <select class="form-select" id="f-encryption" name="encryption">
+                <option value="WPA" {% if prefill.get('encryption', 'WPA')|upper == 'WPA' %}selected{% endif %}>WPA / WPA2 / WPA3</option>
+                <option value="WEP" {% if prefill.get('encryption', '')|upper == 'WEP' %}selected{% endif %}>WEP</option>
+                <option value="nopass" {% if prefill.get('encryption', '')|lower == 'nopass' %}selected{% endif %}>Open / no password</option>
+              </select>
+            </div>
+            <div>
+              <label class="form-label" for="f-wifi-password">Password</label>
+              <input class="form-control" type="text" id="f-wifi-password" name="password" maxlength="63"
+                     placeholder="Network password" value="{{ prefill.get('password', '')|e }}" autocomplete="off">
+            </div>
+            <div class="span-2">
+              <div class="form-check">
+                <input class="form-check-input" type="checkbox" id="f-hidden" name="hidden" value="1"
+                       {% if prefill.get('hidden') in ['1', 'true', 'on'] %}checked{% endif %}>
+                <label class="form-check-label" for="f-hidden">This is a hidden network</label>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="field-group" data-type="email" {% if active_type != 'email' %}hidden{% endif %}>
+          <div class="field-grid">
+            <div class="span-2">
+              <label class="form-label" for="f-email-to">Recipient email</label>
+              <input class="form-control" type="email" id="f-email-to" name="to"
+                     placeholder="hello@example.com" value="{{ prefill.get('to', '')|e }}">
+            </div>
+            <div class="span-2">
+              <label class="form-label" for="f-email-subject">Subject</label>
+              <input class="form-control" type="text" id="f-email-subject" name="subject" maxlength="200"
+                     placeholder="Enquiry about your services" value="{{ prefill.get('subject', '')|e }}">
+            </div>
+            <div class="span-2">
+              <label class="form-label" for="f-email-body">Message</label>
+              <textarea class="form-control" id="f-email-body" name="body" rows="4"
+                        placeholder="Prefilled email body (optional)">{{ prefill.get('body', '') }}</textarea>
+            </div>
+          </div>
+        </div>
+
+        <div class="field-group" data-type="phone" {% if active_type != 'phone' %}hidden{% endif %}>
+          <label class="form-label" for="f-phone">Phone number</label>
+          <input class="form-control" type="tel" id="f-phone" name="phone"
+                 placeholder="+1 555 010 2030" value="{{ prefill.get('phone', '')|e }}">
+          <div class="form-text">Include the country code so the code works internationally.</div>
+        </div>
+
+        <div class="field-group" data-type="sms" {% if active_type != 'sms' %}hidden{% endif %}>
+          <div class="field-grid">
+            <div class="span-2">
+              <label class="form-label" for="f-sms-phone">Phone number</label>
+              <input class="form-control" type="tel" id="f-sms-phone" name="phone"
+                     placeholder="+1 555 010 2030" value="{{ prefill.get('phone', '')|e }}">
+            </div>
+            <div class="span-2">
+              <label class="form-label" for="f-sms-message">Message</label>
+              <textarea class="form-control" id="f-sms-message" name="message" rows="3"
+                        placeholder="Hi, I'd like more information.">{{ prefill.get('message', '') }}</textarea>
+            </div>
+          </div>
+        </div>
+
+        <div class="field-group" data-type="whatsapp" {% if active_type != 'whatsapp' %}hidden{% endif %}>
+          <div class="field-grid">
+            <div class="span-2">
+              <label class="form-label" for="f-wa-phone">WhatsApp number</label>
+              <input class="form-control" type="tel" id="f-wa-phone" name="phone"
+                     placeholder="+1 555 010 4455" value="{{ prefill.get('phone', '')|e }}">
+            </div>
+            <div class="span-2">
+              <label class="form-label" for="f-wa-message">Prefilled message</label>
+              <textarea class="form-control" id="f-wa-message" name="message" rows="3"
+                        placeholder="Hi! I'd like to know more about your services.">{{ prefill.get('message', '') }}</textarea>
+            </div>
+          </div>
+        </div>
+
+        <div class="field-group" data-type="vcard" {% if active_type != 'vcard' %}hidden{% endif %}>
+          <div class="field-grid">
+            <div>
+              <label class="form-label" for="f-first-name">First name</label>
+              <input class="form-control" type="text" id="f-first-name" name="first_name" maxlength="80"
+                     value="{{ prefill.get('first_name', '')|e }}">
+            </div>
+            <div>
+              <label class="form-label" for="f-last-name">Last name</label>
+              <input class="form-control" type="text" id="f-last-name" name="last_name" maxlength="80"
+                     value="{{ prefill.get('last_name', '')|e }}">
+            </div>
+            <div>
+              <label class="form-label" for="f-org">Company</label>
+              <input class="form-control" type="text" id="f-org" name="org" maxlength="120"
+                     value="{{ prefill.get('org', '')|e }}">
+            </div>
+            <div>
+              <label class="form-label" for="f-job-title">Job title</label>
+              <input class="form-control" type="text" id="f-job-title" name="title" maxlength="120"
+                     value="{{ prefill.get('title', '')|e }}">
+            </div>
+            <div>
+              <label class="form-label" for="f-vcard-phone">Phone</label>
+              <input class="form-control" type="tel" id="f-vcard-phone" name="phone"
+                     value="{{ prefill.get('phone', '')|e }}">
+            </div>
+            <div>
+              <label class="form-label" for="f-vcard-email">Email</label>
+              <input class="form-control" type="email" id="f-vcard-email" name="email"
+                     value="{{ prefill.get('email', '')|e }}">
+            </div>
+            <div class="span-2">
+              <label class="form-label" for="f-website">Website</label>
+              <input class="form-control" type="text" id="f-website" name="website"
+                     placeholder="https://example.com" value="{{ prefill.get('website', '')|e }}">
+            </div>
+            <div class="span-2">
+              <label class="form-label" for="f-address">Address</label>
+              <input class="form-control" type="text" id="f-address" name="address" maxlength="200"
+                     value="{{ prefill.get('address', '')|e }}">
+            </div>
+            <div class="span-2">
+              <label class="form-label" for="f-vcard-note">Note</label>
+              <textarea class="form-control" id="f-vcard-note" name="note" rows="2"
+                        placeholder="Optional note saved with the contact">{{ prefill.get('note', '') }}</textarea>
+            </div>
+          </div>
+        </div>
+
+        <div class="field-group" data-type="location" {% if active_type != 'location' %}hidden{% endif %}>
+          <div class="field-grid">
+            <div>
+              <label class="form-label" for="f-latitude">Latitude</label>
+              <input class="form-control" type="text" id="f-latitude" name="latitude" inputmode="decimal"
+                     placeholder="48.858370" value="{{ prefill.get('latitude', '')|e }}">
+            </div>
+            <div>
+              <label class="form-label" for="f-longitude">Longitude</label>
+              <input class="form-control" type="text" id="f-longitude" name="longitude" inputmode="decimal"
+                     placeholder="2.294481" value="{{ prefill.get('longitude', '')|e }}">
+            </div>
+            <div class="span-2">
+              <label class="form-label" for="f-location-label">Place label <span class="text-muted fw-normal">(optional)</span></label>
+              <input class="form-control" type="text" id="f-location-label" name="label" maxlength="120"
+                     placeholder="QR-STUDIO HQ" value="{{ prefill.get('label', '')|e }}">
+            </div>
+            <div class="span-2 d-flex align-items-center gap-2 flex-wrap">
+              <button type="button" class="btn btn-line btn-sm" id="use-location">
+                <i class="bi bi-crosshair"></i> Use my current location
+              </button>
+              <span class="small-note">Or right-click a point in Google Maps to copy coordinates.</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel">
+        <div class="panel-head">
+          <span class="panel-step">3</span>
+          <h2>Design &amp; styling</h2>
+        </div>
+
+        <div class="field-grid mb-4">
+          <div>
+            <label class="form-label" for="f-foreground">Foreground</label>
+            <div class="swatch-input">
+              <input type="color" id="f-foreground" name="foreground_color" value="{{ initial_style.foreground_color }}">
+              <input class="form-control mono" type="text" data-swatch-text="foreground_color"
+                     value="{{ initial_style.foreground_color }}" aria-label="Foreground hex colour" maxlength="7">
+            </div>
+          </div>
+          <div>
+            <label class="form-label" for="f-background">Background</label>
+            <div class="swatch-input">
+              <input type="color" id="f-background" name="background_color" value="{{ initial_style.background_color }}">
+              <input class="form-control mono" type="text" data-swatch-text="background_color"
+                     value="{{ initial_style.background_color }}" aria-label="Background hex colour" maxlength="7">
+            </div>
+          </div>
+          <div>
+            <label class="form-label" for="f-eye-color">Corner colour</label>
+            <div class="swatch-input">
+              <input type="color" id="f-eye-color" name="eye_color" value="{{ initial_style.eye_color }}">
+              <input class="form-control mono" type="text" data-swatch-text="eye_color"
+                     value="{{ initial_style.eye_color }}" aria-label="Corner hex colour" maxlength="7">
+            </div>
+          </div>
+          <div>
+            <label class="form-label" for="f-ecc">Error correction</label>
+            <select class="form-select" id="f-ecc" name="error_correction">
+              <option value="L">L — 7% recovery</option>
+              <option value="M" selected>M — 15% recovery (balanced)</option>
+              <option value="Q">Q — 25% recovery</option>
+              <option value="H">H — 30% recovery (best with logo)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="field-grid mb-4">
+          <div>
+            <label class="form-label">Module style</label>
+            <div class="style-choices">
+              <div class="style-choice">
+                <input type="radio" name="module_style" id="module-square" value="square" checked>
+                <label for="module-square">Square</label>
+              </div>
+              <div class="style-choice">
+                <input type="radio" name="module_style" id="module-rounded" value="rounded">
+                <label for="module-rounded">Rounded</label>
+              </div>
+              <div class="style-choice">
+                <input type="radio" name="module_style" id="module-dots" value="dots">
+                <label for="module-dots">Dots</label>
+              </div>
+            </div>
+          </div>
+          <div>
+            <label class="form-label" for="f-eye-style">Corner style</label>
+            <select class="form-select" id="f-eye-style" name="eye_style">
+              <option value="square" selected>Square</option>
+              <option value="rounded">Rounded</option>
+              <option value="dots">Circular</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="row g-3">
+          <div class="col-sm-6">
+            <label class="form-label" for="f-size">Size (pixels)</label>
+            <div class="range-row">
+              <input type="range" id="f-size" name="size" min="200" max="1200" step="20" value="{{ initial_style.size }}">
+              <span class="range-value" id="size-value">{{ initial_style.size }} px</span>
+            </div>
+          </div>
+          <div class="col-sm-6">
+            <label class="form-label" for="f-border">Quiet zone (modules)</label>
+            <div class="range-row">
+              <input type="range" id="f-border" name="border" min="0" max="10" step="1" value="{{ initial_style.border }}">
+              <span class="range-value" id="border-value">{{ initial_style.border }}</span>
+            </div>
+          </div>
+        </div>
+
+        <hr class="divider">
+
+        <div class="field-grid">
+          <div>
+            <label class="form-label" for="f-logo">Centre logo <span class="text-muted fw-normal">(optional)</span></label>
+            <input class="form-control" type="file" id="f-logo" name="logo" accept="image/png,image/jpeg,image/webp,image/gif">
+            <div class="form-text">PNG, JPG, WEBP or GIF · max 1 MB. Use error correction H for the best results.</div>
+          </div>
+          <div>
+            <label class="form-label" for="f-logo-size">Logo size</label>
+            <div class="range-row">
+              <input type="range" id="f-logo-size" name="logo_size" min="5" max="30" step="1" value="{{ initial_style.logo_size }}">
+              <span class="range-value" id="logo-size-value">{{ initial_style.logo_size }}%</span>
+            </div>
+            <div class="form-check mt-2">
+              <input class="form-check-input" type="checkbox" id="logo_transparent">
+              <label class="form-check-label small" for="logo_transparent">Transparent logo background</label>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel">
+        <div class="panel-head">
+          <span class="panel-step">4</span>
+          <h2>Save to your library</h2>
+        </div>
+        <div class="field-grid">
+          <div class="span-2">
+            <label class="form-label" for="f-title">QR name</label>
+            <input class="form-control" type="text" id="f-title" name="title" maxlength="120"
+                   placeholder="e.g. Spring campaign landing page">
+            <div class="form-text">Used to find the code later in My QR Codes.</div>
+          </div>
+          <div class="span-2" id="dynamic-wrap" {% if active_type != 'url' %}hidden{% endif %}>
+            <div class="form-check form-switch">
+              <input class="form-check-input" type="checkbox" role="switch" id="f-dynamic" name="is_dynamic" value="1">
+              <label class="form-check-label" for="f-dynamic">
+                <strong>Dynamic QR code</strong>
+                <span class="d-block small-note">Encode a short redirect link instead of the destination.
+                  You can change the destination later and every printed copy keeps working. Scans are counted.</span>
+              </label>
+            </div>
+            <div class="alert alert-light border mt-3 mb-0 small-note" id="dynamic-note" hidden>
+              <i class="bi bi-info-circle me-1"></i>
+              The encoded URL will be this site's <span class="mono">/r/…</span> link. Keep this app running
+              for redirects to resolve.
+            </div>
+          </div>
+        </div>
+        <div class="d-flex gap-2 flex-wrap mt-3">
+          <button class="btn btn-brand" type="submit" id="save-button">
+            <i class="bi bi-check2"></i> Save QR code
+          </button>
+          <button class="btn btn-line" type="reset" id="reset-button">Reset</button>
+        </div>
+        <p class="small-note mt-2 mb-0" id="save-status" role="status"></p>
+      </section>
+    </form>
+
+    <aside class="preview-column">
+      <div class="preview-card">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+          <h2 class="h6 mb-0">Live preview</h2>
+          <span class="badge-soft badge-neutral" id="preview-type-label">{{ active_type|capitalize }}</span>
+        </div>
+        <div class="preview-stage">
+          <div class="preview-placeholder" id="preview-placeholder">
+            <i class="bi bi-qr-code"></i>
+            <p>Fill in the content fields to see your QR code.</p>
+          </div>
+          <img id="qr-preview" alt="QR code preview" hidden>
+          <div class="preview-loading" id="preview-loading">
+            <span class="spinner-border spinner-border-sm" style="color:var(--emerald);" role="status"></span>
+          </div>
+        </div>
+        <div class="preview-meta">
+          <span id="preview-dims">{{ initial_style.size }} × {{ initial_style.size }} px</span>
+          <span id="preview-ecc">ECC M</span>
+        </div>
+        <div class="preview-error" id="preview-error" role="alert"></div>
+
+        <div class="preview-divider"></div>
+        <div id="preview-help">
+          <div class="saved-note"><i class="bi bi-info-circle"></i>
+            <span>Save the code to unlock PNG, SVG and JPG downloads.</span>
+          </div>
+        </div>
+
+        <div id="saved-actions" hidden>
+          <div class="saved-note mb-2"><i class="bi bi-check-circle-fill"></i>
+            <span>Saved to your library. Download any format:</span>
+          </div>
+          <div class="download-grid">
+            <a class="btn btn-line" data-download="png" href="#"><i class="bi bi-file-earmark-image"></i> PNG</a>
+            <a class="btn btn-line" data-download="svg" href="#"><i class="bi bi-vector-pen"></i> SVG</a>
+            <a class="btn btn-line" data-download="jpg" href="#"><i class="bi bi-file-earmark-image"></i> JPG</a>
+          </div>
+          <div class="d-grid gap-2 mt-2">
+            <a class="btn btn-ink btn-sm" id="detail-link" href="#">View QR details</a>
+            <a class="btn btn-light btn-sm border" id="edit-link" href="#">Edit this code</a>
+          </div>
+        </div>
+      </div>
+    </aside>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/generator.js') }}"></script>
+{% endblock %}

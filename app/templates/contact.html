@@ -1,0 +1,84 @@
+{% extends "base.html" %}
+
+{% block title %}Contact — QR-STUDIO{% endblock %}
+{% block meta_description %}Contact the QR-STUDIO team about the generator, templates, dynamic links or scan analytics.{% endblock %}
+
+{% block content %}
+<div class="container">
+  <div class="page-head">
+    <span class="eyebrow">Contact</span>
+    <h1>Talk to us</h1>
+    <p>Questions about a QR format, a dynamic redirect or a bug you found? Send a note — messages are
+      stored in this installation's database.</p>
+  </div>
+
+  <div class="row g-4 pb-5">
+    <div class="col-lg-7">
+      <div class="panel mb-0">
+        <form method="post" action="{{ url_for('main.contact') }}" novalidate>
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <div class="field-grid">
+            <div>
+              <label class="form-label" for="c-name">Your name</label>
+              <input class="form-control {% if errors.get('name') %}is-invalid{% endif %}" type="text"
+                     id="c-name" name="name" maxlength="120" value="{{ form.name|e }}" required>
+              {% if errors.get('name') %}<div class="invalid-feedback">{{ errors.name }}</div>{% endif %}
+            </div>
+            <div>
+              <label class="form-label" for="c-email">Email address</label>
+              <input class="form-control {% if errors.get('email') %}is-invalid{% endif %}" type="email"
+                     id="c-email" name="email" maxlength="190" value="{{ form.email|e }}" required>
+              {% if errors.get('email') %}<div class="invalid-feedback">{{ errors.email }}</div>{% endif %}
+            </div>
+            <div class="span-2">
+              <label class="form-label" for="c-subject">Subject <span class="text-muted fw-normal">(optional)</span></label>
+              <input class="form-control" type="text" id="c-subject" name="subject" maxlength="160"
+                     value="{{ form.subject|e }}" placeholder="What is this about?">
+            </div>
+            <div class="span-2">
+              <label class="form-label" for="c-message">Message</label>
+              <textarea class="form-control {% if errors.get('message') %}is-invalid{% endif %}" id="c-message"
+                        name="message" rows="6" maxlength="4000" required
+                        placeholder="Tell us what you need help with.">{{ form.message }}</textarea>
+              {% if errors.get('message') %}<div class="invalid-feedback">{{ errors.message }}</div>{% endif %}
+            </div>
+          </div>
+          <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mt-3">
+            <span class="small-note">We reply within two business days.</span>
+            <button class="btn btn-brand" type="submit"><i class="bi bi-send"></i> Send message</button>
+          </div>
+        </form>
+      </div>
+    </div>
+    <div class="col-lg-5">
+      <div class="panel">
+        <div class="d-flex gap-3">
+          <span class="icon-tile mb-0"><i class="bi bi-envelope"></i></span>
+          <div>
+            <h2 class="h6 mb-1">Email</h2>
+            <p class="small-note mb-0">support@qr-studio.local</p>
+          </div>
+        </div>
+      </div>
+      <div class="panel">
+        <div class="d-flex gap-3">
+          <span class="icon-tile mb-0"><i class="bi bi-github"></i></span>
+          <div>
+            <h2 class="h6 mb-1">Source code</h2>
+            <p class="small-note mb-0">Issues and feature requests are tracked in the project repository.</p>
+          </div>
+        </div>
+      </div>
+      <div class="panel mb-0">
+        <div class="d-flex gap-3">
+          <span class="icon-tile mb-0"><i class="bi bi-clock"></i></span>
+          <div>
+            <h2 class="h6 mb-1">Response time</h2>
+            <p class="small-note mb-0">Monday to Friday, within two business days.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

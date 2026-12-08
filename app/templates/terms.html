@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+
+{% block title %}Terms &amp; Conditions — QR-STUDIO{% endblock %}
+
+{% block content %}
+<div class="container">
+  <div class="page-head">
+    <span class="eyebrow">Legal</span>
+    <h1>Terms &amp; Conditions</h1>
+    <p>The rules for using this QR-STUDIO installation and the QR codes it produces.</p>
+  </div>
+
+  <div class="row pb-5">
+    <div class="col-lg-8 legal-content">
+      <p class="updated">Last updated: {{ current_year }}</p>
+
+      <h2>1. Acceptance</h2>
+      <p>By using this application you agree to these terms. If you do not agree, please stop using the
+        service.</p>
+
+      <h2>2. What the service provides</h2>
+      <p>QR-STUDIO generates QR code images in PNG, SVG and JPG formats, stores the settings of codes
+        you save, and — for dynamic codes — redirects visitors from a short link to a destination you
+        configure. The service is provided as-is, without any warranty of fitness for a particular
+        purpose.</p>
+
+      <h2>3. Your responsibilities</h2>
+      <ul>
+        <li>You are responsible for the content you encode and for having the right to share it.</li>
+        <li>Do not encode unlawful, deceptive, malicious or infringing destinations.</li>
+        <li>Do not upload logos you do not have permission to use.</li>
+        <li>Do not attempt to disrupt the service, bypass validation or upload malicious files.</li>
+      </ul>
+
+      <h2>4. Dynamic QR codes</h2>
+      <p>Dynamic codes redirect through this installation. If the application is stopped, moved or its
+        database is deleted, existing dynamic codes stop resolving. You can pause a redirect at any
+        time; paused codes return an HTTP 410 response. Scan analytics are approximate and may be
+        affected by bots, caching or reader applications that do not follow redirects.</p>
+
+      <h2>5. Availability</h2>
+      <p>This software is self-hosted and its availability depends on the machine running it. There is no
+        uptime guarantee, and no promise that data will survive hardware failure. Keep backups of
+        <span class="mono">instance/qr_studio.db</span> if the codes matter to you.</p>
+
+      <h2>6. Intellectual property</h2>
+      <p>You keep all rights to the content you encode. The QR-STUDIO source code is released under the
+        MIT License. QR code technology is standardized by Denso Wave; the word "QR Code" is a registered
+        trademark of Denso Wave Incorporated.</p>
+
+      <h2>7. Limitation of liability</h2>
+      <p>To the maximum extent permitted by law, the authors and operators of QR-STUDIO are not liable for
+        any indirect, incidental or consequential damages arising from use of the software, including lost
+        scans, lost data or misprinted codes.</p>
+
+      <h2>8. Changes</h2>
+      <p>These terms may be updated as the project evolves. Continued use after an update constitutes
+        acceptance of the revised terms.</p>
+
+      <h2>9. Contact</h2>
+      <p>Questions can be sent through the <a href="{{ url_for('main.contact') }}">contact form</a>.</p>
+    </div>
+    <div class="col-lg-4">
+      <div class="panel">
+        <h2 class="h6">Quick facts</h2>
+        <ul class="meta-list mt-3">
+          <li><span class="meta-key">License</span><span class="meta-value">MIT</span></li>
+          <li><span class="meta-key">Hosting</span><span class="meta-value">Self-hosted</span></li>
+          <li><span class="meta-key">Accounts</span><span class="meta-value">None</span></li>
+          <li><span class="meta-key">Cost</span><span class="meta-value">Free</span></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

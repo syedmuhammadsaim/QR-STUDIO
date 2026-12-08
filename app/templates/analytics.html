@@ -1,0 +1,271 @@
+{% extends "base.html" %}
+
+{% block title %}Scan Analytics — QR-STUDIO{% endblock %}
+
+{% block content %}
+<div class="container">
+  <div class="page-head d-flex justify-content-between align-items-end flex-wrap gap-3">
+    <div>
+      <span class="eyebrow">Analytics</span>
+      <h1>Scan analytics</h1>
+      <p>Privacy-friendly insights for your dynamic QR codes: totals, daily trends and coarse device
+        categories. No IP addresses or personal identifiers are stored.</p>
+    </div>
+    <a class="btn btn-line" href="{{ url_for('my_qr.index', type='url') }}">
+      <i class="bi bi-broadcast"></i> Manage dynamic codes
+    </a>
+  </div>
+
+  <form class="filter-bar" method="get" action="{{ url_for('analytics.index') }}">
+    <div class="row g-2 align-items-end">
+      <div class="col-sm-4 col-lg-3">
+        <label class="form-label" for="a-days">Period</label>
+        <select class="form-select" id="a-days" name="days">
+          {% for option in [7, 30, 90] %}
+            <option value="{{ option }}" {% if days == option %}selected{% endif %}>Last {{ option }} days</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="col-sm-6 col-lg-4">
+        <label class="form-label" for="a-qr">QR code</label>
+        <select class="form-select" id="a-qr" name="qr">
+          <option value="">All dynamic QR codes</option>
+          {% for code in dynamic_codes %}
+            <option value="{{ code.id }}" {% if selected and selected.id == code.id %}selected{% endif %}>
+              {{ code.title }}
+            </option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="col-sm-2 d-flex gap-2">
+        <button class="btn btn-ink flex-grow-1" type="submit">Apply</button>
+      </div>
+      {% if selected %}
+        <div class="col-12">
+          <span class="small-note">Showing data for <strong>{{ selected.title }}</strong>.
+            <a href="{{ url_for('analytics.index', days=days) }}">Clear filter</a></span>
+        </div>
+      {% endif %}
+    </div>
+  </form>
+
+  <div class="row g-3 mb-3">
+    <div class="col-sm-6 col-lg-3">
+      <div class="stat-card">
+        <div class="stat-label">Total scans</div>
+        <div class="stat-value">{{ '{:,}'.format(data.totals.scans) }}</div>
+        <div class="stat-note"><i class="bi bi-clock-history"></i> All time{% if selected %} · this code{% endif %}</div>
+      </div>
+    </div>
+    <div class="col-sm-6 col-lg-3">
+      <div class="stat-card">
+        <div class="stat-label">Last {{ days }} days</div>
+        <div class="stat-value">{{ '{:,}'.format(data.totals.period_scans) }}</div>
+        <div class="stat-note"><i class="bi bi-graph-up-arrow"></i> {{ data.totals.scans_7d }} in the last 7 days</div>
+      </div>
+    </div>
+    <div class="col-sm-6 col-lg-3">
+      <div class="stat-card">
+        <div class="stat-label">Dynamic QR codes</div>
+        <div class="stat-value">{{ data.totals.dynamic }}</div>
+        <div class="stat-note"><i class="bi bi-broadcast"></i> {{ data.totals.active_dynamic }} active</div>
+      </div>
+    </div>
+    <div class="col-sm-6 col-lg-3">
+      <div class="stat-card">
+        <div class="stat-label">Saved QR codes</div>
+        <div class="stat-value">{{ data.totals.qr_codes }}</div>
+        <div class="stat-note"><i class="bi bi-collection"></i> Across all types</div>
+      </div>
+    </div>
+  </div>
+
+  {% if data.totals.scans == 0 %}
+    <div class="empty-state my-4">
+      <span class="icon-tile"><i class="bi bi-bar-chart-line"></i></span>
+      <h3>No scans recorded yet</h3>
+      <p>Analytics fill in automatically when someone scans one of your active dynamic QR codes.
+        Create a dynamic code and share it to start collecting data.</p>
+      <a class="btn btn-brand" href="{{ url_for('generator.index', type='url') }}">Create a dynamic QR code</a>
+    </div>
+  {% else %}
+    <div class="row g-3 mb-3">
+      <div class="col-lg-8">
+        <div class="chart-card">
+          <div class="chart-head">
+            <h3>Scans per day</h3>
+            <span class="badge-soft badge-neutral">Last {{ days }} days</span>
+          </div>
+          <div class="chart-box"><canvas id="scansChart" aria-label="Daily scans chart" role="img"></canvas></div>
+        </div>
+      </div>
+      <div class="col-lg-4">
+        <div class="chart-card">
+          <div class="chart-head"><h3>Devices</h3></div>
+          <div class="chart-box"><canvas id="deviceChart" aria-label="Device breakdown chart" role="img"></canvas></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="row g-3 mb-3">
+      <div class="col-lg-6">
+        <div class="chart-card">
+          <div class="chart-head"><h3>Browsers</h3></div>
+          <div class="chart-box chart-box-sm"><canvas id="browserChart" aria-label="Browser breakdown chart" role="img"></canvas></div>
+        </div>
+      </div>
+      <div class="col-lg-6">
+        <div class="chart-card">
+          <div class="chart-head">
+            <h3>Top dynamic codes</h3>
+            <a class="small" href="{{ url_for('my_qr.index') }}">Manage codes</a>
+          </div>
+          {% if data.top_codes %}
+            <div class="table-wrap">
+              <table class="table-clean">
+                <thead><tr><th>Code</th><th>Status</th><th class="text-end">Scans</th></tr></thead>
+                <tbody>
+                  {% for code in data.top_codes %}
+                    <tr>
+                      <td><a href="{{ url_for('my_qr.detail', qr_id=code.id) }}">{{ code.title }}</a></td>
+                      <td>
+                        {% if code.is_active %}
+                          <span class="badge-soft">Active</span>
+                        {% else %}
+                          <span class="badge-soft badge-paused">Paused</span>
+                        {% endif %}
+                      </td>
+                      <td class="text-end fw-semibold">{{ code.scans }}</td>
+                    </tr>
+                  {% endfor %}
+                </tbody>
+              </table>
+            </div>
+          {% else %}
+            <p class="small-note mb-0">No dynamic QR codes yet.</p>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+
+    <div class="chart-card mb-5">
+      <div class="chart-head">
+        <h3>Recent scans</h3>
+        <span class="small-note">Timestamps in server time (UTC)</span>
+      </div>
+      {% if data.recent %}
+        <div class="table-wrap">
+          <table class="table-clean">
+            <thead><tr><th>When</th><th>QR code</th><th>Device</th><th>Browser</th></tr></thead>
+            <tbody>
+              {% for scan in data.recent %}
+                <tr>
+                  <td>{{ scan.scanned_at|datetimefmt('%b %d · %H:%M') }}</td>
+                  <td><a href="{{ url_for('my_qr.detail', qr_id=scan.qr_id) }}">{{ scan.title }}</a></td>
+                  <td>{{ scan.device }}</td>
+                  <td>{{ scan.browser }}</td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      {% else %}
+        <p class="small-note mb-0">No recent scans for this filter.</p>
+      {% endif %}
+    </div>
+  {% endif %}
+</div>
+{% endblock %}
+
+{% block scripts %}
+{% if data.totals.scans > 0 %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script>
+  (function () {
+    var series = {{ data.series|tojson }};
+    var devices = {{ data.devices|tojson }};
+    var browsers = {{ data.browsers|tojson }};
+    var emerald = "#059669";
+    var ink = "#0A0F0D";
+    var palette = ["#059669", "#0f766e", "#34d399", "#a7f3d0", "#6b7772", "#d1d5db"];
+
+    Chart.defaults.font.family = 'Inter, -apple-system, "Segoe UI", sans-serif';
+    Chart.defaults.color = "#6B7772";
+    Chart.defaults.font.size = 11;
+
+    new Chart(document.getElementById("scansChart"), {
+      type: "line",
+      data: {
+        labels: series.labels,
+        datasets: [{
+          label: "Scans",
+          data: series.counts,
+          borderColor: emerald,
+          backgroundColor: "rgba(5, 150, 105, 0.09)",
+          fill: true,
+          tension: 0.35,
+          borderWidth: 2,
+          pointRadius: 0,
+          pointHoverRadius: 4,
+          pointBackgroundColor: emerald
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        interaction: { intersect: false, mode: "index" },
+        plugins: { legend: { display: false } },
+        scales: {
+          x: { grid: { display: false }, ticks: { maxTicksLimit: 8, maxRotation: 0 } },
+          y: { beginAtZero: true, ticks: { precision: 0 }, grid: { color: "#EEF2F0" }, border: { display: false } }
+        }
+      }
+    });
+
+    new Chart(document.getElementById("deviceChart"), {
+      type: "doughnut",
+      data: {
+        labels: devices.labels.length ? devices.labels : ["No data"],
+        datasets: [{
+          data: devices.counts.length ? devices.counts : [1],
+          backgroundColor: palette,
+          borderWidth: 0,
+          hoverOffset: 4
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        cutout: "68%",
+        plugins: {
+          legend: { position: "bottom", labels: { boxWidth: 8, boxHeight: 8, usePointStyle: true, padding: 14 } }
+        }
+      }
+    });
+
+    new Chart(document.getElementById("browserChart"), {
+      type: "bar",
+      data: {
+        labels: browsers.labels,
+        datasets: [{
+          label: "Scans",
+          data: browsers.counts,
+          backgroundColor: ink,
+          borderRadius: 6,
+          maxBarThickness: 42
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: { legend: { display: false } },
+        scales: {
+          x: { grid: { display: false } },
+          y: { beginAtZero: true, ticks: { precision: 0 }, grid: { color: "#EEF2F0" }, border: { display: false } }
+        }
+      }
+    });
+  })();
+</script>
+{% endif %}
+{% endblock %}

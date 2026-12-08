@@ -1,0 +1,171 @@
+{% extends "base.html" %}
+
+{% block title %}{{ qr.title }} — QR-STUDIO{% endblock %}
+
+{% block content %}
+<div class="container">
+  <nav aria-label="breadcrumb" class="pt-4">
+    <ol class="breadcrumb small">
+      <li class="breadcrumb-item"><a href="{{ url_for('my_qr.index') }}">My QR Codes</a></li>
+      <li class="breadcrumb-item active" aria-current="page">{{ qr.title }}</li>
+    </ol>
+  </nav>
+
+  <div class="page-head pt-2 d-flex justify-content-between align-items-end flex-wrap gap-3">
+    <div>
+      <div class="d-flex gap-2 flex-wrap mb-2">
+        <span class="badge-soft">{{ qr.type_label }}</span>
+        {% if qr.is_dynamic %}
+          {% if qr.is_active %}
+            <span class="badge-soft"><i class="bi bi-broadcast"></i> Dynamic · active</span>
+          {% else %}
+            <span class="badge-soft badge-paused"><i class="bi bi-pause-circle"></i> Paused</span>
+          {% endif %}
+        {% endif %}
+      </div>
+      <h1>{{ qr.title }}</h1>
+      <p>Created {{ qr.created_at|datetimefmt }} · Updated {{ qr.updated_at|datetimefmt }}</p>
+    </div>
+    <div class="d-flex gap-2 flex-wrap">
+      <a class="btn btn-line" href="{{ url_for('my_qr.edit', qr_id=qr.id) }}"><i class="bi bi-pencil"></i> Edit</a>
+      <form method="post" action="{{ url_for('my_qr.delete', qr_id=qr.id) }}"
+            data-confirm="Delete &quot;{{ qr.title }}&quot; permanently? This cannot be undone.">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button class="btn btn-danger-soft" type="submit"><i class="bi bi-trash3"></i> Delete</button>
+      </form>
+    </div>
+  </div>
+
+  <div class="detail-layout pb-5">
+    <div class="panel mb-0">
+      <div class="qr-stage mb-3">
+        <img src="{{ url_for('my_qr.image', qr_id=qr.id) }}" alt="QR code for {{ qr.title }}"
+             width="300" height="300">
+      </div>
+      <div class="download-grid">
+        <a class="btn btn-line" href="{{ url_for('my_qr.download', qr_id=qr.id, format='png') }}">
+          <i class="bi bi-file-earmark-image"></i> PNG
+        </a>
+        <a class="btn btn-line" href="{{ url_for('my_qr.download', qr_id=qr.id, format='svg') }}">
+          <i class="bi bi-vector-pen"></i> SVG
+        </a>
+        <a class="btn btn-line" href="{{ url_for('my_qr.download', qr_id=qr.id, format='jpg') }}">
+          <i class="bi bi-file-earmark-image"></i> JPG
+        </a>
+      </div>
+      <p class="small-note text-center mt-3 mb-0">
+        PNG and JPG are {{ qr.size }} × {{ qr.size }} px; SVG scales without loss for print.
+      </p>
+    </div>
+
+    <div>
+      {% if qr.is_dynamic %}
+        <section class="panel">
+          <div class="panel-head">
+            <h2>Dynamic redirect</h2>
+            <span class="panel-sub">{{ qr.scan_count }} scan{{ '' if qr.scan_count == 1 else 's' }}</span>
+          </div>
+          <label class="form-label">Encoded redirect URL</label>
+          <div class="d-flex gap-2 mb-3">
+            <div class="code-block flex-grow-1" style="max-height:none;">{{ qr.payload }}</div>
+            <button class="btn btn-line btn-icon flex-shrink-0" type="button" data-copy="{{ qr.payload }}"
+                    title="Copy redirect URL"><i class="bi bi-clipboard"></i></button>
+          </div>
+          <ul class="meta-list">
+            <li>
+              <span class="meta-key">Destination</span>
+              <span class="meta-value"><a href="{{ qr.destination_url }}" target="_blank" rel="noopener noreferrer">{{ qr.destination_url }}</a></span>
+            </li>
+            <li>
+              <span class="meta-key">Status</span>
+              <span class="meta-value">
+                {% if qr.is_active %}
+                  <span class="text-success">Active</span>
+                {% else %}
+                  <span class="text-warning-emphasis">Paused — scans return 410</span>
+                {% endif %}
+              </span>
+            </li>
+          </ul>
+          <form method="post" action="{{ url_for('my_qr.toggle_active', qr_id=qr.id) }}" class="mt-3">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button class="btn btn-line btn-sm" type="submit">
+              {% if qr.is_active %}
+                <i class="bi bi-pause-circle"></i> Pause redirect
+              {% else %}
+                <i class="bi bi-play-circle"></i> Activate redirect
+              {% endif %}
+            </button>
+          </form>
+        </section>
+      {% endif %}
+
+      <section class="panel">
+        <div class="panel-head">
+          <h2>Encoded content</h2>
+          <button class="btn btn-ghost btn-sm ms-auto" type="button" data-copy="{{ qr.payload }}">
+            <i class="bi bi-clipboard"></i> Copy
+          </button>
+        </div>
+        <div class="code-block">{{ qr.payload }}</div>
+        {% if qr.qr_type == 'wifi' %}
+          <p class="small-note mt-2 mb-0">Wi-Fi credentials are encoded exactly as entered.</p>
+        {% endif %}
+      </section>
+
+      <section class="panel">
+        <div class="panel-head">
+          <h2>Design settings</h2>
+        </div>
+        <ul class="meta-list">
+          <li><span class="meta-key">Colours</span>
+            <span class="meta-value d-inline-flex align-items-center gap-2">
+              <span class="d-inline-block rounded border" style="width:16px;height:16px;background:{{ qr.foreground_color }};"></span>
+              {{ qr.foreground_color }}
+              <span class="d-inline-block rounded border" style="width:16px;height:16px;background:{{ qr.background_color }};"></span>
+              {{ qr.background_color }}
+            </span>
+          </li>
+          <li><span class="meta-key">Module &amp; corner style</span>
+            <span class="meta-value">{{ qr.module_style|capitalize }} / {{ qr.eye_style|capitalize }}</span></li>
+          <li><span class="meta-key">Size &amp; quiet zone</span>
+            <span class="meta-value">{{ qr.size }} px · {{ qr.border }} modules</span></li>
+          <li><span class="meta-key">Error correction</span>
+            <span class="meta-value">{{ qr.error_correction }}</span></li>
+          <li><span class="meta-key">Centre logo</span>
+            <span class="meta-value">{% if qr.logo_path %}{{ qr.logo_size }}% · {{ qr.logo_background }}{% else %}None{% endif %}</span></li>
+        </ul>
+      </section>
+
+      {% if qr.is_dynamic %}
+        <section class="panel mb-0">
+          <div class="panel-head">
+            <h2>Recent scans</h2>
+            <a class="ms-auto small" href="{{ url_for('analytics.index', qr=qr.id) }}">Full analytics <i class="bi bi-arrow-right"></i></a>
+          </div>
+          {% if scans %}
+            <div class="table-wrap">
+              <table class="table-clean">
+                <thead>
+                  <tr><th>When</th><th>Device</th><th>Browser</th></tr>
+                </thead>
+                <tbody>
+                  {% for scan in scans %}
+                    <tr>
+                      <td>{{ scan.scanned_at|datetimefmt }}</td>
+                      <td>{{ scan.device_category|capitalize }}</td>
+                      <td>{{ scan.browser_category|capitalize }}</td>
+                    </tr>
+                  {% endfor %}
+                </tbody>
+              </table>
+            </div>
+          {% else %}
+            <p class="small-note mb-0">No scans recorded yet. Share or print this code to start collecting data.</p>
+          {% endif %}
+        </section>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}

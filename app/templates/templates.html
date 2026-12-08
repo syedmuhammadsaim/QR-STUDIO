@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+
+{% block title %}QR Templates — QR-STUDIO{% endblock %}
+{% block meta_description %}Ready-to-use QR code templates for business websites, restaurant menus, Wi-Fi access, contact cards, social profiles, WhatsApp and events.{% endblock %}
+
+{% block content %}
+<div class="container">
+  <div class="page-head">
+    <span class="eyebrow">Templates</span>
+    <h1>Ready-to-use QR templates</h1>
+    <p>Start with real, working content instead of an empty form. Every template is fully editable and
+      generates a valid, scannable QR code.</p>
+    <div class="d-flex gap-2 flex-wrap mt-4">
+      {% for category in categories %}
+        <span class="badge-soft badge-neutral">{{ category.name }} · {{ category.count }}</span>
+      {% endfor %}
+    </div>
+  </div>
+
+  {% if templates %}
+    <div class="row g-3 pb-4">
+      {% for template in templates %}
+        <div class="col-sm-6 col-lg-4">
+          <div class="card-plain template-card h-100">
+            <div class="template-thumb">
+              <img src="{{ url_for('templates.preview', slug=template.slug) }}"
+                   alt="{{ template.name }} QR preview" loading="lazy" width="132" height="132">
+            </div>
+            <div class="template-body">
+              <div class="d-flex align-items-center gap-2 mb-2">
+                <span class="badge-soft"><i class="bi {{ template.icon }}"></i> {{ template.category }}</span>
+              </div>
+              <h3>{{ template.name }}</h3>
+              <p>{{ template.description }}</p>
+              <div class="d-flex gap-2 mt-2">
+                <a class="btn btn-brand btn-sm" href="{{ url_for('generator.index', template=template.slug) }}">
+                  Use template
+                </a>
+                <a class="btn btn-line btn-sm" href="{{ url_for('templates.detail', slug=template.slug) }}">Details</a>
+              </div>
+            </div>
+          </div>
+        </div>
+      {% endfor %}
+    </div>
+  {% else %}
+    <div class="empty-state">
+      <h3>No templates yet</h3>
+      <p>Templates are seeded when the application starts.</p>
+    </div>
+  {% endif %}
+
+  <div class="cta-band my-5">
+    <div>
+      <h2>Need something else?</h2>
+      <p>The generator covers every format with full control over content and styling.</p>
+    </div>
+    <a class="btn btn-brand btn-lg" href="{{ url_for('generator.index') }}">Open the generator</a>
+  </div>
+</div>
+{% endblock %}

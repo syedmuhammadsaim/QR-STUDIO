@@ -1,0 +1,81 @@
+{% extends "base.html" %}
+
+{% block title %}{{ template.name }} Template — QR-STUDIO{% endblock %}
+{% block meta_description %}Use the {{ template.name }} QR template. {{ template.description }}{% endblock %}
+
+{% block content %}
+<div class="container">
+  <nav aria-label="breadcrumb" class="pt-4">
+    <ol class="breadcrumb small">
+      <li class="breadcrumb-item"><a href="{{ url_for('templates.index') }}">Templates</a></li>
+      <li class="breadcrumb-item active" aria-current="page">{{ template.name }}</li>
+    </ol>
+  </nav>
+
+  <div class="page-head pt-3">
+    <span class="eyebrow">{{ template.category }}</span>
+    <h1>{{ template.name }}</h1>
+    <p>{{ template.description }}</p>
+  </div>
+
+  <div class="detail-layout pb-5">
+    <div class="panel mb-0">
+      <div class="qr-stage mb-3">
+        <img src="{{ url_for('templates.preview', slug=template.slug) }}"
+             alt="{{ template.name }} QR code preview" width="300" height="300">
+      </div>
+      <a class="btn btn-brand w-100" href="{{ url_for('generator.index', template=template.slug) }}">
+        Customise this template <i class="bi bi-arrow-right"></i>
+      </a>
+      <div class="small-note text-center mt-2">Type: {{ template.qr_type|upper }} · Ready to scan</div>
+    </div>
+
+    <div>
+      <section class="panel">
+        <div class="panel-head">
+          <h2>What this template encodes</h2>
+        </div>
+        <ul class="meta-list">
+          {% for key, value in template.data.items() %}
+            {% if value %}
+              <li>
+                <span class="meta-key">{{ key|replace('_', ' ')|title }}</span>
+                <span class="meta-value">{{ value }}</span>
+              </li>
+            {% endif %}
+          {% endfor %}
+        </ul>
+        <p class="small-note mt-3 mb-0">
+          These values are placeholders — replace them with your own details before printing.
+        </p>
+      </section>
+
+      <section class="panel">
+        <div class="panel-head">
+          <h2>How to use it</h2>
+        </div>
+        <ul class="check-list mt-0">
+          <li><i class="bi bi-1-circle"></i> Open the template in the generator, prefilled with the sample content.</li>
+          <li><i class="bi bi-2-circle"></i> Replace the values and adjust colours, modules and size.</li>
+          <li><i class="bi bi-3-circle"></i> Save the code, then download a PNG, SVG or JPG for print or web.</li>
+        </ul>
+      </section>
+
+      {% if related %}
+        <section class="panel mb-0">
+          <div class="panel-head">
+            <h2>More templates</h2>
+          </div>
+          <div class="d-flex flex-wrap gap-2">
+            {% for item in related %}
+              <a class="btn btn-line btn-sm" href="{{ url_for('templates.detail', slug=item.slug) }}">
+                <i class="bi {{ item.icon }}"></i> {{ item.name }}
+              </a>
+            {% endfor %}
+          </div>
+        </section>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}

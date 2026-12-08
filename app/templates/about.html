@@ -1,0 +1,77 @@
+{% extends "base.html" %}
+
+{% block title %}About — QR-STUDIO{% endblock %}
+{% block meta_description %}About QR-STUDIO: a focused, privacy-friendly QR code generator built with Flask, SQLite and server-side rendering.{% endblock %}
+
+{% block content %}
+<div class="container">
+  <div class="page-head">
+    <span class="eyebrow">About</span>
+    <h1>A quiet tool for a loud problem</h1>
+    <p>Most QR generators hide the useful parts behind an account, a paywall or a subscription.
+      QR-STUDIO keeps the whole workflow — generation, customisation, downloads, redirects and
+      analytics — in one small, readable application.</p>
+  </div>
+
+  <div class="row g-3 mb-4">
+    <div class="col-md-4">
+      <div class="card-plain">
+        <span class="icon-tile"><i class="bi bi-qr-code"></i></span>
+        <h2 class="h5">Real generation</h2>
+        <p class="text-muted-sm mb-0">Every preview and download is produced by the same server-side
+          encoder. Nothing is faked with a placeholder image, and every export is a valid QR symbol.</p>
+      </div>
+    </div>
+    <div class="col-md-4">
+      <div class="card-plain">
+        <span class="icon-tile"><i class="bi bi-shield-check"></i></span>
+        <h2 class="h5">Data you control</h2>
+        <p class="text-muted-sm mb-0">Codes and scan counts live in a local SQLite database. Scans store
+          a timestamp and coarse device and browser categories — never an IP address.</p>
+      </div>
+    </div>
+    <div class="col-md-4">
+      <div class="card-plain">
+        <span class="icon-tile"><i class="bi bi-code-slash"></i></span>
+        <h2 class="h5">Small and readable</h2>
+        <p class="text-muted-sm mb-0">A modular Flask codebase with explicit validation, secure uploads,
+          CSRF protection and tests for every generator type.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="split my-5">
+    <div>
+      <span class="eyebrow">Principles</span>
+      <h2 class="section-title">How this project is built</h2>
+      <ul class="check-list">
+        <li><i class="bi bi-check2-circle"></i> Working features over demos: no dead buttons and no dummy analytics.</li>
+        <li><i class="bi bi-check2-circle"></i> Privacy by default: aggregated categories only, no fingerprinting.</li>
+        <li><i class="bi bi-check2-circle"></i> Server-side validation on every input, including uploads and redirect targets.</li>
+        <li><i class="bi bi-check2-circle"></i> Accessible, responsive layouts with clear typography and honest copy.</li>
+      </ul>
+    </div>
+    <div class="split-visual">
+      <div class="d-flex align-items-center justify-content-between mb-3">
+        <span class="badge-soft">Stack</span>
+        <span class="small-note">Local-first</span>
+      </div>
+      <ul class="meta-list">
+        <li><span class="meta-key">Backend</span><span class="meta-value">Python · Flask</span></li>
+        <li><span class="meta-key">Database</span><span class="meta-value">SQLite · SQLAlchemy</span></li>
+        <li><span class="meta-key">Frontend</span><span class="meta-value">HTML5 · CSS3 · JS · Bootstrap 5</span></li>
+        <li><span class="meta-key">QR engine</span><span class="meta-value">qrcode · Pillow · SVG</span></li>
+        <li><span class="meta-key">Testing</span><span class="meta-value">pytest · zxing-cpp decoder</span></li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="cta-band my-5">
+    <div>
+      <h2>See it for yourself</h2>
+      <p>Generate a code, download it and scan it with your phone — that is the whole test.</p>
+    </div>
+    <a class="btn btn-brand btn-lg" href="{{ url_for('generator.index') }}">Open the generator</a>
+  </div>
+</div>
+{% endblock %}

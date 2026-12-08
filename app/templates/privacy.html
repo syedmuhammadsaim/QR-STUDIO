@@ -1,0 +1,80 @@
+{% extends "base.html" %}
+
+{% block title %}Privacy Policy — QR-STUDIO{% endblock %}
+
+{% block content %}
+<div class="container">
+  <div class="page-head">
+    <span class="eyebrow">Legal</span>
+    <h1>Privacy Policy</h1>
+    <p>What this installation stores, why it stores it, and what it deliberately does not collect.</p>
+  </div>
+
+  <div class="row pb-5">
+    <div class="col-lg-8 legal-content">
+      <p class="updated">Last updated: {{ current_year }}</p>
+
+      <h2>1. Summary</h2>
+      <p>QR-STUDIO is a self-hosted utility. It does not create user accounts, does not use advertising
+        or analytics trackers, and does not sell data. Everything you create is stored in the local
+        database of the installation you are using.</p>
+
+      <h2>2. What we store</h2>
+      <ul>
+        <li><strong>QR codes you save:</strong> the title, encoded payload, appearance settings and an
+          optional logo image you upload.</li>
+        <li><strong>Dynamic QR data:</strong> a short random identifier and the destination URL you set.</li>
+        <li><strong>Scan events:</strong> a timestamp, coarse device category (mobile, tablet, desktop,
+          automated, unknown) and coarse browser category. Raw user-agent strings and IP addresses are
+          never written to the database.</li>
+        <li><strong>Contact messages:</strong> the name, email address, subject and message you submit
+          through the contact form.</li>
+        <li><strong>Session data:</strong> a signed session cookie used only for form security and flash
+          messages. It contains no personal profile.</li>
+      </ul>
+
+      <h2>3. What we do not collect</h2>
+      <ul>
+        <li>No full IP addresses, geolocation of visitors, or precise device identifiers.</li>
+        <li>No third-party analytics, pixels, fingerprinting scripts or advertising identifiers.</li>
+        <li>No passwords, because there is no account system.</li>
+      </ul>
+
+      <h2>4. Cookies</h2>
+      <p>One session cookie is used to protect forms against cross-site request forgery. It is not used
+        to build a profile and is not shared with third parties. Bootstrap, Bootstrap Icons, Google Fonts
+        and Chart.js are loaded from public CDNs; those providers may receive standard request data
+        (such as an IP address) when your browser fetches their files.</p>
+
+      <h2>5. Uploaded logos</h2>
+      <p>Logos are validated by decoding the image, size-limited to 1 MB and stored under a random
+        filename in the instance upload folder. They are rendered only inside the QR code image you
+        downloaded and are not published elsewhere.</p>
+
+      <h2>6. Retention and deletion</h2>
+      <p>Saved codes remain until you delete them. Deleting a QR code removes its scan history through a
+        cascading relationship. To remove contact messages or the entire database, delete the
+        <span class="mono">instance/qr_studio.db</span> file on the server.</p>
+
+      <h2>7. Your choices</h2>
+      <p>Because there are no accounts, all data is installation-wide. If you are using a shared
+        deployment, ask the operator of that installation to delete your records. If you run QR-STUDIO
+        yourself, you are the operator and control the database directly.</p>
+
+      <h2>8. Contact</h2>
+      <p>Questions about this policy can be sent through the <a href="{{ url_for('main.contact') }}">contact form</a>.</p>
+    </div>
+    <div class="col-lg-4">
+      <div class="panel">
+        <h2 class="h6">Privacy in practice</h2>
+        <ul class="check-list mt-3">
+          <li><i class="bi bi-check2-circle"></i> No IP addresses stored</li>
+          <li><i class="bi bi-check2-circle"></i> No tracking scripts</li>
+          <li><i class="bi bi-check2-circle"></i> Coarse categories only</li>
+          <li><i class="bi bi-check2-circle"></i> Data stays in your SQLite file</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
