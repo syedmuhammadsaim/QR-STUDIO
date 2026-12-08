@@ -114,15 +114,33 @@ The suite covers payload builders, rendering and scannability for every QR type,
 exports, dynamic redirects, destination updates, scan analytics, invalid input, upload validation and
 database operations.
 
+## Optional: Browserless managed browsers
+
+`scripts/browserless_smoke.py` loads a page in Browserless managed Chromium with
+Playwright's native protocol, so a workflow can run without a local browser install. The default target is the
+public example page; pass the URL of the running app to smoke-test QR-STUDIO itself.
+
+```bash
+pip install -r requirements.txt   # includes playwright
+
+# Add your token to .env
+# BROWSERLESS_TOKEN=...           # https://browserless.io/account/
+
+python scripts/browserless_smoke.py
+python scripts/browserless_smoke.py http://127.0.0.1:5000/generator
+```
+
+The token is read from `BROWSERLESS_TOKEN` and never committed: `.env` is git-ignored and
+`.env.example` only declares the variable, empty. The workflow uses Browserless' Playwright
+protocol endpoint (`/chromium/playwright` on `production-sfo` by default); set
+`BROWSERLESS_ENDPOINT` to use another region, keeping the `/chromium/playwright` path.
+
+
 ## Contribution guidelines
 
 1. Fork the repository and create a feature branch.
 2. Keep changes focused and add tests for new behaviour.
 3. Run `python -m pytest -q` before submitting.
 4. Open a pull request with a clear description of the change.
-
-## License
-
-This project is released under the [MIT License](LICENSE).
 
 QR Code is a registered trademark of Denso Wave Incorporated.
