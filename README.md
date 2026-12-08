@@ -64,6 +64,9 @@ flask db upgrade
 python run.py
 ```
 
+On Windows you can also double-click `start.bat`, which creates the virtual environment,
+installs dependencies and starts the server.
+
 The application starts on `http://127.0.0.1:5000` (or the port set in `PORT`).
 
 ## Usage
