@@ -89,16 +89,12 @@ a:hover { color: var(--emerald); }
 }
 .brand:hover { color: var(--ink); }
 
-.brand-mark {
+.brand-logo {
   width: 34px;
   height: 34px;
+  display: block;
   border-radius: 9px;
-  background: var(--ink);
-  color: #6ee7b7;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 1.05rem;
+  box-shadow: 0 6px 14px -8px rgba(5, 150, 105, 0.55);
 }
 
 .brand-dash { color: var(--emerald); }
