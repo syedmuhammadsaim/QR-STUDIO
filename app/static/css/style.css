@@ -201,9 +201,10 @@ a:hover { color: var(--emerald); }
 .section-lead { color: var(--muted); font-size: 1.02rem; max-width: 620px; margin: 0 auto; }
 .section-head { margin-bottom: 46px; }
 
-.page-head { padding: 64px 0 40px; }
+.page-head { padding: 64px 0 40px; text-align: center; }
+.page-head.d-flex { justify-content: center; }
 .page-head h1 { font-size: clamp(2rem, 4vw, 2.9rem); margin-bottom: 0.6rem; }
-.page-head p { color: var(--muted); max-width: 640px; margin: 0; }
+.page-head p { color: var(--muted); max-width: 640px; margin: 0 auto; }
 
 .badge-soft {
   display: inline-flex;

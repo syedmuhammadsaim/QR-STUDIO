@@ -4,14 +4,6 @@
 
 {% block content %}
 <div class="container">
-  <nav aria-label="breadcrumb" class="pt-4">
-    <ol class="breadcrumb small">
-      <li class="breadcrumb-item"><a href="{{ url_for('my_qr.index') }}">My QR Codes</a></li>
-      <li class="breadcrumb-item"><a href="{{ url_for('my_qr.detail', qr_id=qr.id) }}">{{ qr.title }}</a></li>
-      <li class="breadcrumb-item active" aria-current="page">Edit</li>
-    </ol>
-  </nav>
-
   <div class="page-head pt-2">
     <span class="eyebrow">{{ qr.type_label }} · editing</span>
     <h1>Edit QR code</h1>
