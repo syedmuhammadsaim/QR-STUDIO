@@ -52,6 +52,10 @@
         <a class="btn btn-line" href="{{ url_for('my_qr.download', qr_id=qr.id, format='jpg') }}">
           <i class="bi bi-file-earmark-image"></i> JPG
         </a>
+        <button class="btn btn-line" type="button"
+                data-copy="{{ qr.payload if qr.is_dynamic else url_for('my_qr.download', qr_id=qr.id, format='png', _external=True) }}">
+          <i class="bi bi-share"></i> Share link
+        </button>
       </div>
       <p class="small-note text-center mt-3 mb-0">
         PNG and JPG are {{ qr.size }} × {{ qr.size }} px; SVG scales without loss for print.

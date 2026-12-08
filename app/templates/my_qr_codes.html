@@ -76,6 +76,9 @@
               <a class="btn btn-line btn-sm flex-grow-1" href="{{ url_for('my_qr.detail', qr_id=qr.id) }}">Open</a>
               <a class="btn btn-line btn-sm btn-icon" href="{{ url_for('my_qr.download', qr_id=qr.id, format='png') }}"
                  title="Download PNG"><i class="bi bi-download"></i></a>
+              <button class="btn btn-line btn-sm btn-icon" type="button"
+                      data-copy="{{ qr.payload if qr.is_dynamic else url_for('my_qr.download', qr_id=qr.id, format='png', _external=True) }}"
+                      title="Copy share link"><i class="bi bi-share"></i></button>
               <a class="btn btn-line btn-sm btn-icon" href="{{ url_for('my_qr.edit', qr_id=qr.id) }}"
                  title="Edit"><i class="bi bi-pencil"></i></a>
               <form method="post" action="{{ url_for('my_qr.delete', qr_id=qr.id) }}"
