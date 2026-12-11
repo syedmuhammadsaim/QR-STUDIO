@@ -1,15 +1,15 @@
 /* QR-STUDIO — design system
-   White surfaces, emerald accent, black typography, quiet greys. */
+   White surfaces, black accent, black typography, quiet greys. */
 
 :root {
   --ink: #0a0f0d;
   --ink-soft: #3d4742;
   --muted: #6b7772;
-  --emerald: #059669;
-  --emerald-dark: #047857;
-  --emerald-ink: #064e3b;
-  --emerald-soft: #ecfdf5;
-  --emerald-line: #bbf7d0;
+  --emerald: #111111;
+  --emerald-dark: #000000;
+  --emerald-ink: #111111;
+  --emerald-soft: #f3f5f4;
+  --emerald-line: #e2e6e4;
   --line: #e6ebe8;
   --line-strong: #d5ddd9;
   --surface: #f6f8f7;
@@ -115,7 +115,7 @@ a:hover { color: var(--emerald); }
 .nav-cta { padding: 0.55rem 1rem !important; }
 
 .navbar-toggler { border: 1px solid var(--line); border-radius: 9px; padding: 0.35rem 0.55rem; color: var(--ink); }
-.navbar-toggler:focus { box-shadow: 0 0 0 3px rgba(5, 150, 105, 0.15); }
+.navbar-toggler:focus { box-shadow: 0 0 0 3px rgba(10, 15, 13, 0.12); }
 
 @media (max-width: 991.98px) {
   .site-nav { margin: 1rem 0 !important; }
@@ -141,7 +141,7 @@ a:hover { color: var(--emerald); }
   background: var(--emerald);
   border: 1px solid var(--emerald);
   color: #fff;
-  box-shadow: 0 8px 20px -12px rgba(5, 150, 105, 0.9);
+  box-shadow: 0 8px 20px -12px rgba(10, 15, 13, 0.35);
 }
 .btn-brand:hover, .btn-brand:focus {
   background: var(--emerald-dark);
@@ -321,7 +321,7 @@ a:hover { color: var(--emerald); }
   margin-bottom: 16px;
   border: 1px solid var(--emerald-line);
 }
-.icon-tile-dark { background: var(--ink); color: #6ee7b7; border-color: var(--ink); }
+.icon-tile-dark { background: var(--ink); color: #d7ded9; border-color: var(--ink); }
 
 .type-card { display: block; color: inherit; }
 .type-card:hover { color: inherit; }
@@ -396,7 +396,7 @@ a:hover { color: var(--emerald); }
   right: -40px; top: -60px;
   width: 260px; height: 260px;
   border-radius: 50%;
-  background: rgba(16, 185, 129, 0.16);
+  background: rgba(255, 255, 255, 0.08);
 }
 .cta-band h2 { color: #fff; font-size: clamp(1.6rem, 3vw, 2.2rem); margin-bottom: 0.4rem; }
 .cta-band p { color: rgba(255, 255, 255, 0.72); margin: 0; max-width: 520px; }
@@ -419,14 +419,14 @@ a:hover { color: var(--emerald); }
 }
 .form-control:focus, .form-select:focus {
   border-color: var(--emerald);
-  box-shadow: 0 0 0 3px rgba(5, 150, 105, 0.13);
+  box-shadow: 0 0 0 3px rgba(10, 15, 13, 0.12);
   color: var(--ink);
 }
 .form-control::placeholder { color: #9aa5a0; }
 .form-text { font-size: 0.78rem; color: var(--muted); margin-top: 0.35rem; }
 textarea.form-control { min-height: 96px; resize: vertical; }
 .form-check-input:checked { background-color: var(--emerald); border-color: var(--emerald); }
-.form-check-input:focus { border-color: var(--emerald); box-shadow: 0 0 0 3px rgba(5,150,105,0.13); }
+.form-check-input:focus { border-color: var(--emerald); box-shadow: 0 0 0 3px rgba(10,15,13,0.12); }
 .form-switch .form-check-input { width: 2.4em; height: 1.3em; }
 
 .panel {
@@ -530,7 +530,7 @@ textarea.form-control { min-height: 96px; resize: vertical; }
   color: var(--emerald-dark);
 }
 .type-pill input:checked + label i { color: var(--emerald-dark); }
-.type-pill input:focus-visible + label { box-shadow: 0 0 0 3px rgba(5, 150, 105, 0.16); }
+.type-pill input:focus-visible + label { box-shadow: 0 0 0 3px rgba(10, 15, 13, 0.14); }
 @media (max-width: 575.98px) { .type-pills { grid-template-columns: repeat(3, 1fr); } }
 
 .swatch-input { display: flex; align-items: center; gap: 10px; }

@@ -185,9 +185,9 @@
     var series = {{ data.series|tojson }};
     var devices = {{ data.devices|tojson }};
     var browsers = {{ data.browsers|tojson }};
-    var emerald = "#059669";
+    var emerald = "#111111";
     var ink = "#0A0F0D";
-    var palette = ["#059669", "#0f766e", "#34d399", "#a7f3d0", "#6b7772", "#d1d5db"];
+    var palette = ["#111111", "#3d4742", "#6b7772", "#9aa5a0", "#c4ccc7", "#e6ebe8"];
 
     Chart.defaults.font.family = 'Inter, -apple-system, "Segoe UI", sans-serif';
     Chart.defaults.color = "#6B7772";
@@ -201,7 +201,7 @@
           label: "Scans",
           data: series.counts,
           borderColor: emerald,
-          backgroundColor: "rgba(5, 150, 105, 0.09)",
+          backgroundColor: "rgba(10, 15, 13, 0.07)",
           fill: true,
           tension: 0.35,
           borderWidth: 2,
