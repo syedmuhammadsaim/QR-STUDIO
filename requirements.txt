@@ -7,3 +7,4 @@ qrcode==8.2
 Pillow==13.0.0
 pytest==9.2.0
 zxing-cpp==3.2.1
+playwright==1.65.3
