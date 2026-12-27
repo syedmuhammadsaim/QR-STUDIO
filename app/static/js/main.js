@@ -12,6 +12,19 @@
     });
   });
 
+  // Auto-dismiss flash notifications after 2 seconds.
+  document.querySelectorAll(".flash-stack .alert").forEach(function (alert) {
+    setTimeout(function () {
+      if (window.bootstrap && window.bootstrap.Alert) {
+        var instance = window.bootstrap.Alert.getOrCreateInstance(alert);
+        instance.close();
+      } else {
+        alert.classList.remove("show");
+        setTimeout(function () { alert.remove(); }, 200);
+      }
+    }, 2000);
+  });
+
   // Copy-to-clipboard buttons.
   document.querySelectorAll("[data-copy]").forEach(function (button) {
     button.addEventListener("click", function () {
